@@ -71,6 +71,27 @@ The web dashboard shows the same as the terminal; a click, or `Enter`, on a row 
 The readings include model names, client addresses, operational log lines and chosen settings of the server. Lines that could hold prompt text
 are dropped, and proxy addresses and passwords are hidden.
 
+## Run it as a service
+
+On the Ollama machine, with systemd:
+
+```bash
+deploy/install.sh               # install, or update after a git pull; asks for sudo
+deploy/install.sh --uninstall   # remove it, except the settings
+```
+
+It starts at boot and keeps its token over restarts and updates. The program goes to `/opt/ollama-monitor` with its own copy of Node, so changing
+Node versions does not affect it. Token and options are in `/etc/ollama-monitor/env`:
+
+```bash
+sudo grep TOKEN /etc/ollama-monitor/env      # sign in at http://<address>:11435/#token=<token>
+sudoedit /etc/ollama-monitor/env             # then: sudo systemctl restart ollama-monitor
+journalctl -u ollama-monitor                 # addresses and errors
+```
+
+The service runs as a temporary user without rights of its own: it can read the journal and the models directory, and write nothing.
+If a firewall is on, open the port for your network only, for example `sudo ufw allow from 192.168.1.0/24 to any port 11435 proto tcp`.
+
 ## Requirements and limits
 
 - Collecting needs Linux, an Ollama that runs models with `llama-server` (checked with 0.40.26), and read access to its journal

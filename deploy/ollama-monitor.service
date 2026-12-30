@@ -1,0 +1,42 @@
+# Installed by deploy/install.sh. Settings are in /etc/ollama-monitor/env.
+[Unit]
+Description=Ollama monitor (web dashboard and readings)
+Documentation=https://github.com/massimodipaolo/ollama-monitor
+After=network-online.target ollama.service
+Wants=network-online.target
+
+[Service]
+EnvironmentFile=/etc/ollama-monitor/env
+ExecStart=/opt/ollama-monitor/node /opt/ollama-monitor/dist/cli.js serve $OLLAMA_MONITOR_ARGS
+Restart=always
+RestartSec=5
+
+# A user that exists only while the service runs. It may read the journal, and nothing may be written.
+DynamicUser=yes
+SupplementaryGroups=systemd-journal
+#ollama-group# SupplementaryGroups=ollama
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectControlGroups=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+LockPersonality=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+# Unix: systemctl. Netlink: the list of network addresses.
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+# Left out on purpose: PrivateDevices, DevicePolicy and ProtectClock (it implies a list of devices) would hide the GPU from nvidia-smi,
+# ProtectProc the Ollama processes, and MemoryDenyWriteExecute stops Node's compiler.
+MemoryMax=512M
+
+[Install]
+WantedBy=multi-user.target
