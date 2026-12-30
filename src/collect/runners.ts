@@ -1,0 +1,86 @@
+import { fetchJson } from '../http.js';
+import type { Num, Slot } from '../types.js';
+
+export interface Runner {
+  pid: number;
+  port: number;
+  blob: string | null;
+}
+
+/** Ollama starts one llama-server per loaded model on a random loopback port; its command line is the only place that names it. */
+export function parseRunner(pid: number, argv: string[]): Runner | null {
+  if (!/(^|\/)llama-server$/.test(argv[0] ?? '')) return null;
+  const value = (flag: string) => argv[argv.indexOf(flag) + 1 || argv.length];
+  const port = Number(value('--port'));
+  if (!Number.isInteger(port) || port < 1 || port > 65535) return null;
+  const model = value('--model');
+  // Someone's own llama-server is not Ollama's: Ollama always loads from its blob store.
+  const blob = /\/blobs\/(sha256-[0-9a-f]{64})$/.exec(model ?? '')?.[1];
+  return blob ? { pid, port, blob } : null;
+}
+
+export interface RawSlot {
+  id: number;
+  n_ctx?: number;
+  is_processing?: boolean;
+  id_task?: number;
+  n_prompt_tokens?: number;
+  n_prompt_tokens_processed?: number;
+  n_prompt_tokens_cache?: number;
+  params?: { n_predict?: number };
+  next_token?: { n_decoded?: number }[];
+}
+
+export const readSlots = (runner: Runner) => fetchJson<RawSlot[]>(`http://127.0.0.1:${runner.port}/slots`, { timeoutMs: 2500 });
+
+/** Speed per slot from the change of its token counters over a short window. */
+export class SlotRates {
+  private samples = new Map<string, { task: number; state: string; points: { at: number; count: number }[] }>();
+
+  constructor(private windowMs = 3000) {}
+
+  add(key: string, task: number, state: string, count: number, at: number): Num {
+    let entry = this.samples.get(key);
+    const previous = entry?.points.at(-1);
+    if (!entry || entry.task !== task || entry.state !== state || (previous && count < previous.count)) {
+      entry = { task, state, points: [] };
+      this.samples.set(key, entry);
+    }
+    entry.points.push({ at, count });
+    while (entry.points.length > 2 && entry.points[1]!.at <= at - this.windowMs) entry.points.shift();
+    const first = entry.points[0]!;
+    return at - first.at < 500 ? null : ((count - first.count) * 1000) / (at - first.at);
+  }
+
+  keep(keys: Set<string>): void {
+    for (const key of this.samples.keys()) if (!keys.has(key)) this.samples.delete(key);
+  }
+}
+
+export function toSlot(raw: RawSlot, runner: Runner, model: string | null, rates: SlotRates, at: number): Slot {
+  const key = `${runner.pid}:${raw.id}`;
+  const base = { key, id: raw.id, model, contextMax: raw.n_ctx ?? null };
+  if (!raw.is_processing) {
+    return {
+      ...base, state: 'idle', task: null, contextUsed: null, promptTokens: null, promptDone: null, reused: null, output: null, maxOutput: null, tps: null,
+    };
+  }
+  const output = raw.next_token?.[0]?.n_decoded ?? 0;
+  const total = raw.n_prompt_tokens ?? null; // prompt + output so far
+  const reused = raw.n_prompt_tokens_cache ?? null;
+  const read = (reused ?? 0) + (raw.n_prompt_tokens_processed ?? 0);
+  const state = output > 0 ? 'generating' : 'reading';
+  const limit = raw.params?.n_predict;
+  return {
+    ...base,
+    state,
+    task: raw.id_task ?? null,
+    contextUsed: state === 'reading' ? read : total,
+    promptTokens: total === null ? null : Math.max(0, total - output),
+    promptDone: read,
+    reused,
+    output,
+    maxOutput: limit !== undefined && limit > 0 ? limit : null,
+    tps: rates.add(key, raw.id_task ?? -1, state, state === 'reading' ? read : output, at),
+  };
+}

@@ -1,0 +1,36 @@
+{
+  "name": "ollama-monitor",
+  "version": "0.1.0",
+  "description": "Live terminal monitor for Ollama: slots, token speed, requests and hardware, locally or over HTTP",
+  "type": "module",
+  "bin": {
+    "ollama-monitor": "dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "tsx src/cli.tsx",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/cli.js",
+    "serve": "node dist/cli.js serve",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "ink": "^8.0.0",
+    "react": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "ink-testing-library": "^4.0.0",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  },
+  "private": true
+}
