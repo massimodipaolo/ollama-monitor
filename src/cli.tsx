@@ -1,8 +1,10 @@
 #!/usr/bin/env node
+import { randomBytes } from 'node:crypto';
+import { networkInterfaces } from 'node:os';
 import { parseArgs } from 'node:util';
 import { render } from 'ink';
 import { Collector } from './collect/collector.js';
-import { createMonitorServer, isLoopback } from './server.js';
+import { createMonitorServer, isLoopback, monitorUrls, signedInLink } from './server.js';
 import { localSource, readRemote, remoteSource } from './source.js';
 import { App } from './ui/app.js';
 
@@ -16,12 +18,14 @@ const USAGE = `ollama-monitor: live terminal monitor for Ollama (read-only)
 Options
   --ollama <url>     Ollama on this machine (default http://127.0.0.1:11434)
   --unit <name>      its systemd unit, for the request history (default ollama)
-  --host <address>   serve: address to listen on (default 127.0.0.1)
+  --host <address>   serve: address to listen on (default 0.0.0.0, every interface;
+                     127.0.0.1 keeps it on this machine)
   --port <number>    serve: port to listen on (default 11435)
   --json             print one reading as JSON and exit
   -h, --help         show this help
 
-OLLAMA_MONITOR_TOKEN is the shared secret for serve and for the client. It is required when serve listens beyond this machine.
+OLLAMA_MONITOR_TOKEN is the shared secret for serve and for the client. When serve listens beyond this machine and none is set,
+it makes a new one at each start and prints it, with a link that signs the browser in.
 `;
 
 const fail = (message: string): never => {
@@ -44,7 +48,7 @@ function readArgs() {
       options: {
         ollama: { type: 'string', default: 'http://127.0.0.1:11434' },
         unit: { type: 'string', default: 'ollama' },
-        host: { type: 'string', default: '127.0.0.1' },
+        host: { type: 'string', default: '0.0.0.0' },
         port: { type: 'string', default: '11435' },
         json: { type: 'boolean', default: false },
         help: { type: 'boolean', short: 'h', default: false },
@@ -85,13 +89,23 @@ async function serve(): Promise<void> {
   requireLinux();
   const port = Number(values.port);
   if (!Number.isInteger(port) || port < 0 || port > 65535) fail(`not a port: ${values.port}`);
-  if (!isLoopback(values.host) && !token) fail(`listening on ${values.host} needs OLLAMA_MONITOR_TOKEN: the readings include client addresses and log lines`);
+  // The readings include client addresses and log lines, so beyond this machine there is always a token.
+  const secret = token ?? (isLoopback(values.host) ? undefined : randomBytes(24).toString('hex'));
   const collector = new Collector(options);
-  const server = createMonitorServer(() => collector.snapshot, token);
+  const server = createMonitorServer(() => collector.snapshot, secret, (name) => collector.model(name));
   server.on('error', (error) => fail(error.message));
   server.listen(port, values.host, () => {
     const address = server.address();
-    console.log(`Monitoring ${options.ollamaUrl} on http://${values.host}:${typeof address === 'object' ? address?.port : port}${token ? ' (token required)' : ''}`);
+    const urls = monitorUrls(values.host, typeof address === 'object' && address ? address.port : port, networkInterfaces());
+    // A token that was set is known already, so it is not repeated into the log of a service.
+    const shown = token && !process.stdout.isTTY ? undefined : secret;
+    const lines = [`Monitoring ${options.ollamaUrl}`, '', 'Web page', ...urls.map((url) => `  ${shown ? signedInLink(url, shown) : url}`)];
+    if (shown) {
+      const quoted = /^[\w.-]+$/.test(shown) ? shown : `'${shown.replaceAll("'", "'\\''")}'`;
+      lines.push('', 'Terminal', `  OLLAMA_MONITOR_TOKEN=${quoted} ollama-monitor ${urls.at(-1)}`, '', `Token  ${shown}`);
+      if (!token) lines.push('       new at each start; set OLLAMA_MONITOR_TOKEN to keep one');
+    } else if (secret) lines.push('', 'Token  the value of OLLAMA_MONITOR_TOKEN');
+    console.log(lines.join('\n'));
   });
   for (const signal of ['SIGINT', 'SIGTERM'] as const) {
     process.on(signal, () => {
@@ -111,7 +125,10 @@ async function printJson(): Promise<void> {
   requireLinux();
   const collector = new Collector(options);
   await collector.start();
-  await new Promise((resolve) => setTimeout(resolve, 2500)); // speeds need two samples
+  // Speeds need two samples, and the totals today's log.
+  const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+  const limit = new Promise((resolve) => setTimeout(resolve, 20_000).unref()); // must not keep a finished run alive
+  await Promise.all([pause(2500), Promise.race([collector.ready.then(() => pause(1200)), limit])]);
   const line = `${JSON.stringify(collector.snapshot)}\n`;
   collector.stop();
   process.stdout.write(line);

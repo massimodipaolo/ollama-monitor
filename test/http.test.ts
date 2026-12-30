@@ -1,9 +1,10 @@
 import { createHash } from 'node:crypto';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
+import type { NetworkInterfaceInfo } from 'node:os';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { AvailableModels } from '../src/collect/ollama.js';
-import { createMonitorServer, isLoopback } from '../src/server.js';
+import { AvailableModels, parseShow } from '../src/collect/ollama.js';
+import { createMonitorServer, isLoopback, monitorUrls, signedInLink } from '../src/server.js';
 import { readRemote, remoteSource } from '../src/source.js';
 import { PAGE } from '../src/web/page.js';
 import { SCRIPT } from '../src/web/script.js';
@@ -31,6 +32,17 @@ describe('monitor over HTTP', () => {
     expect((await readRemote(url, 'secret')).mode).toBe('full');
   });
 
+  it('gives the details of a known model, with the token only', async () => {
+    const detail = parseShow('m:latest', {});
+    const url = await listen(createMonitorServer(() => sample, 'secret', async (name) => (name === 'm:latest' ? detail : null)));
+    const ask = (name: string, token = 'secret') => fetch(`${url}/v1/model?name=${encodeURIComponent(name)}`, { headers: { authorization: `Bearer ${token}` } });
+    expect((await ask('m:latest', 'wrong')).status).toBe(401);
+    expect((await ask('other')).status).toBe(404);
+    expect(await (await ask('m:latest')).json()).toEqual(detail);
+    expect(await remoteSource(url, 'secret').model!('m:latest')).toEqual(detail);
+    await expect(remoteSource(url, 'secret').model!('other')).rejects.toThrow('does not know this model');
+  });
+
   it('only answers reads of its own paths', async () => {
     const url = await listen(createMonitorServer(() => sample));
     expect((await fetch(`${url}/v1/snapshot`, { method: 'POST' })).status).toBe(405);
@@ -55,7 +67,7 @@ describe('monitor over HTTP', () => {
 
   it('has every element its script fills in', () => {
     const used = new Set([...SCRIPT.matchAll(/(?:\$|table|update|badge)\('([\w-]+)'/g)].map((match) => match[1]!));
-    expect([...used]).toEqual(expect.arrayContaining(['available', 'gpus', 'detected', 'processes']));
+    expect([...used]).toEqual(expect.arrayContaining(['today', 'by-model', 'detail-body', 'available', 'gpus', 'detected', 'processes']));
     for (const id of used) expect(PAGE).toContain(`id="${id}"`);
   });
 
@@ -116,6 +128,18 @@ describe('monitor over HTTP', () => {
     }
     expect(asked.filter((path) => path === '/v1/snapshot')).toHaveLength(1);
     expect(asked.filter((path) => path === '/api/tags')).toHaveLength(1);
+  });
+
+  it('prints addresses that can be opened, and a link that carries the token after the #', () => {
+    const address = (address: string, family: 'IPv4' | 'IPv6', internal = false) => ({ address, family, internal }) as NetworkInterfaceInfo;
+    const interfaces = {
+      lo: [address('127.0.0.1', 'IPv4', true)], eth0: [address('192.168.1.10', 'IPv4'), address('fe80::1', 'IPv6')], docker0: [address('172.17.0.1', 'IPv4')],
+    };
+    expect(monitorUrls('0.0.0.0', 11435, interfaces)).toEqual(['http://127.0.0.1:11435', 'http://192.168.1.10:11435']);
+    expect(monitorUrls('127.0.0.1', 80, interfaces)).toEqual(['http://127.0.0.1:80']);
+    expect(monitorUrls('::1', 80, interfaces)).toEqual(['http://[::1]:80']);
+    const link = new URL(signedInLink('http://h:1', 'a+b/&#c'));
+    expect([link.search, new URLSearchParams(link.hash.slice(1)).get('token')]).toEqual(['', 'a+b/&#c']);
   });
 
   it('knows which addresses stay on this machine', () => {

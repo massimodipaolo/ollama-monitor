@@ -3,7 +3,9 @@ import { useEffect, useRef, useState } from 'react';
 import type { Source, Update } from '../source.js';
 import type { Snapshot } from '../types.js';
 import { clean, fit } from './format.js';
-import { Hardware, Logs, Models, overallState, Overview, Requests, rowCount, Slots, type ViewProps } from './views.js';
+import { Detail, detailLines, detailRoom, type ModelState } from './details.js';
+import { LOGS_VIEW, sectionsOf, type Row } from './rows.js';
+import { Hardware, Logs, Models, overallState, Overview, Requests, Slots, type ViewProps } from './views.js';
 import { THEMES, type Theme } from './widgets.js';
 
 export const VIEWS: { name: string; View: (props: ViewProps) => React.ReactNode }[] = [
@@ -20,13 +22,16 @@ const STALE_MS = { full: 6000, basic: 15_000 };
 
 const HELP = [
   '1-6, Tab, ←/→   change view',
-  '↑/↓, j/k, PgUp/PgDn, Home   scroll',
+  '↑/↓, j/k, PgUp/PgDn, Home, End   select   n   next table in the view',
+  'Enter   open the selected row   Esc   back',
   '/   filter requests, slots, models and logs   Esc clears it',
+  'e   in Logs: warnings and errors only, with how often each was logged',
   'Space   freeze the screen   t   light or dark theme   q   quit',
   '',
   'Stopped = the task was cancelled before it ended on its own, usually because the client went away.',
   'Waiting or idle = connections beyond the busy slots. Ollama does not say which of them are queued.',
-  'REUSED = prompt tokens taken from the cache. READ/S = prompt tokens per second.',
+  'REUSED = prompt tokens taken from the cache. READING, WRITING = time spent on the prompt and on the answer.',
+  'FITS NOW = the weights fit in the memory free now; the context needs some more on top.',
 ];
 
 export interface ScreenProps {
@@ -41,14 +46,21 @@ export interface ScreenProps {
   height: number;
   filter: string;
   typing: boolean;
-  offset: number;
+  selected: number;
+  problemsOnly: boolean;
+  /** The open row; `gone` when the last reading no longer has it. */
+  detail: { row: Row; gone: boolean; offset: number; model: ModelState } | null;
   help: boolean;
 }
 
+/** Rows left for the view under the header, and above the key line. */
+const bodyHeight = (height: number, filterLine: boolean, errorLine: boolean) => Math.max(3, height - 4 - (filterLine ? 1 : 0) - (errorLine ? 1 : 0));
+const screenWidth = (width: number) => Math.min(width, 140);
+
 /** The whole screen as a function of its state. */
 export function Screen(props: ScreenProps) {
-  const { snapshot, error, stale, frozen, label, view, theme, height, filter, typing, offset, help } = props;
-  const width = Math.min(props.width, 140);
+  const { snapshot, error, stale, frozen, label, view, theme, height, filter, typing, selected, problemsOnly, detail, help } = props;
+  const width = screenWidth(props.width);
   const marker = frozen ? 'FROZEN' : error ? 'DISCONNECTED' : !snapshot ? 'CONNECTING' : stale ? 'STALE' : 'LIVE';
   const state = snapshot && !error ? overallState(snapshot) : null;
   const models = snapshot?.models.map((model) => model.name).join(', ') ?? '';
@@ -56,7 +68,7 @@ export function Screen(props: ScreenProps) {
   const room = Math.max(0, width - 'OLLAMA MONITOR  '.length - right.length - 2);
   const { View } = VIEWS[view]!;
   const filterLine = typing || filter !== '';
-  const body = Math.max(3, height - 4 - (filterLine ? 1 : 0) - (error && snapshot ? 1 : 0));
+  const body = bodyHeight(height, filterLine, Boolean(error && snapshot));
   return (
     <Box flexDirection="column" width={width} height={height} overflow="hidden">
       <Text wrap="truncate">
@@ -76,17 +88,24 @@ export function Screen(props: ScreenProps) {
       <Box flexDirection="column" height={body} overflow="hidden">
         {help ? (
           HELP.map((line, index) => <Text key={index}>{line || ' '}</Text>)
+        ) : snapshot && detail ? (
+          <Detail {...detail} snapshot={snapshot} theme={theme} width={width} height={body} />
         ) : snapshot ? (
-          <View snapshot={snapshot} theme={theme} width={width} height={body} filter={filter} offset={offset} />
+          <View snapshot={snapshot} theme={theme} width={width} height={body} filter={filter} selected={selected} problemsOnly={problemsOnly} />
         ) : (
           <Text color={error ? theme.error : undefined}>{error ? `${error}. Retrying.` : 'Connecting…'}</Text>
         )}
       </Box>
       {filterLine && <Text wrap="truncate"><Text color={theme.accent}>{'filter: '}</Text>{filter}{typing ? '▏' : ''}</Text>}
-      <Text dimColor wrap="truncate">1-6 views   / filter   ↑↓ scroll   Space freeze   t theme   ? help   q quit</Text>
+      <Text dimColor wrap="truncate">
+        {detail && !help ? 'Esc back   ↑↓ scroll   1-6 views   Space freeze   ? help   q quit' : '1-6 views   ↑↓ select   Enter open   / filter   Space freeze   ? help   q quit'}
+      </Text>
     </Box>
   );
 }
+
+const TOP = { key: null, index: 0 };
+const NO_MODEL: ModelState = { detail: null, error: null };
 
 export function App({ source }: { source: Source }) {
   const { exit } = useApp();
@@ -98,7 +117,12 @@ export function App({ source }: { source: Source }) {
   const [theme, setTheme] = useState(0);
   const [filter, setFilter] = useState('');
   const [typing, setTyping] = useState(false);
-  const [offset, setOffset] = useState(0);
+  // The key is null while the selection was not moved: it then stays on the first row, whatever comes in there.
+  const [cursor, setCursor] = useState<{ key: string | null; index: number }>(TOP);
+  const [open, setOpen] = useState<{ row: Row; offset: number } | null>(null);
+  const [model, setModel] = useState<ModelState>(NO_MODEL);
+  const asked = useRef(0);
+  const [problemsOnly, setProblemsOnly] = useState(false);
   const [help, setHelp] = useState(false);
   const frozenRef = useRef(false);
   const sampledAt = useRef(0);
@@ -124,14 +148,63 @@ export function App({ source }: { source: Source }) {
     return () => clearInterval(timer);
   }, []);
 
+  const { snapshot } = update;
+  const sections = snapshot ? sectionsOf(view, snapshot, filter, problemsOnly) : [];
+  const list = sections.flat();
+  const indexOf = ({ key, index }: typeof cursor) => {
+    const found = key === null ? 0 : list.findIndex((row) => row.key === key);
+    // A row that has gone leaves the selection where it was.
+    return found >= 0 ? found : Math.max(0, Math.min(index, list.length - 1));
+  };
+  const selected = indexOf(cursor);
+  // Looked up without the filter, and in the whole log too.
+  const current = open && snapshot ? [...list, ...sectionsOf(view, snapshot, '').flat()].find((row) => row.key === open.row.key) : undefined;
+  const openRow = open && (current ?? open.row);
+  const filterLine = typing || filter !== '';
+  const maxOffset = () => {
+    if (!openRow || !snapshot) return 0;
+    const room = detailRoom(bodyHeight(Math.max(8, rows - 1), filterLine, Boolean(update.error)));
+    return Math.max(0, detailLines(openRow, snapshot, model, screenWidth(columns)).lines.length - room);
+  };
+
+  /** From the selection as it is by then: keys can come faster than the screen is drawn. */
+  const select = (to: (index: number) => number) =>
+    setCursor((previous) => {
+      const target = Math.max(0, Math.min(list.length - 1, to(indexOf(previous))));
+      return target === 0 ? TOP : { key: list[target]?.key ?? null, index: target };
+    });
+  const reset = () => {
+    setCursor(TOP);
+    setOpen(null);
+  };
   const go = (next: number) => {
     setView((next + VIEWS.length) % VIEWS.length);
-    setOffset(0);
+    reset();
     setHelp(false);
   };
-  const scroll = (amount: number) => {
-    const count = update.snapshot ? rowCount(view, update.snapshot, filter) : 0;
-    setOffset((current) => Math.max(0, Math.min(Math.max(0, count - 1), current + amount)));
+  /** Downwards on the screen is positive. The log has its newest line, the first row, at the bottom. */
+  const move = (amount: number) => {
+    if (open) setOpen((now) => now && { ...now, offset: Math.max(0, Math.min(maxOffset(), now.offset + amount)) });
+    else select((index) => index + (view === LOGS_VIEW ? -amount : amount));
+  };
+  const nextSection = () => {
+    const starts = sections.map((_, index) => sections.slice(0, index).flat().length).filter((_, index) => sections[index]!.length);
+    select((index) => starts.find((start) => start > index) ?? 0);
+  };
+  const openSelected = () => {
+    const row = list[selected];
+    if (!row) return;
+    // From here on the selection keeps to this row, so that closing it leads back to it.
+    setCursor({ key: row.key, index: selected });
+    setOpen({ row, offset: 0 });
+    setModel(NO_MODEL);
+    const request = ++asked.current;
+    if (row.kind !== 'loaded' && row.kind !== 'available') return;
+    const answer = source.model?.(row.model.name) ?? Promise.reject(new Error('not available from this source'));
+    answer.then(
+      (detail) => request === asked.current && setModel({ detail: clean(detail), error: null }),
+      (error: Error) => request === asked.current && setModel({ detail: null, error: clean(error.message) }),
+    );
   };
 
   useInput((input, key) => {
@@ -142,30 +215,42 @@ export function App({ source }: { source: Source }) {
         setFilter('');
       } else if (key.backspace || key.delete) setFilter((text) => text.slice(0, -1));
       else if (input && !key.ctrl && !key.meta) setFilter((text) => clean(text + input).slice(0, 60));
-      setOffset(0);
+      reset();
       return;
     }
     if (input === 'q') exit();
     else if (/^[1-6]$/.test(input)) go(Number(input) - 1);
     else if (key.leftArrow || (key.tab && key.shift)) go(view - 1);
     else if (key.rightArrow || key.tab) go(view + 1);
-    else if (key.downArrow || input === 'j') scroll(1);
-    else if (key.upArrow || input === 'k') scroll(-1);
-    else if (key.pageDown) scroll(10);
-    else if (key.pageUp) scroll(-10);
-    else if (key.home) setOffset(0);
+    else if (key.downArrow || input === 'j') move(1);
+    else if (key.upArrow || input === 'k') move(-1);
+    else if (key.pageDown) move(10);
+    else if (key.pageUp) move(-10);
+    else if (key.home) open ? setOpen({ ...open, offset: 0 }) : select(() => 0);
+    else if (key.end) open ? setOpen({ ...open, offset: maxOffset() }) : select(() => list.length - 1);
+    else if (key.return && !help) open ? setOpen(null) : openSelected();
+    else if (input === 'n' && !open) nextSection();
+    else if (input === 'e' && view === LOGS_VIEW) {
+      setProblemsOnly((only) => !only);
+      reset();
+    }
     else if (input === '/') {
       setTyping(true);
       setHelp(false);
+      setOpen(null);
     } else if (input === ' ') {
       frozenRef.current = !frozenRef.current;
       setFrozen(frozenRef.current);
     } else if (input === 't') setTheme((current) => (current + 1) % THEMES.length);
     else if (input === '?') setHelp((open) => !open);
     else if (key.escape) {
-      setHelp(false);
-      setFilter('');
-      setOffset(0);
+      // One step back at a time.
+      if (help) setHelp(false);
+      else if (open) setOpen(null);
+      else {
+        setFilter('');
+        setCursor(TOP);
+      }
     }
   });
 
@@ -181,7 +266,9 @@ export function App({ source }: { source: Source }) {
       height={Math.max(8, rows - 1)}
       filter={filter}
       typing={typing}
-      offset={offset}
+      selected={selected}
+      problemsOnly={problemsOnly}
+      detail={openRow && open ? { row: openRow, gone: !current, offset: open.offset, model } : null}
       help={help}
     />
   );

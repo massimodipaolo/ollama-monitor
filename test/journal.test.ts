@@ -25,7 +25,7 @@ describe('JournalParser', () => {
       [60, 'slot      release: id  1 | task 24668 | stop processing: n_tokens = 20526, truncated = 0'],
     ]);
     expect(requests).toEqual([
-      { at: 60_000, slot: 1, task: 24668, status: 'done', prompt: 7011, reused: 2383, output: 13516, tps: 23.32, promptTps: 1290.92, durationMs: 60_000 },
+      { at: 60_000, slot: 1, task: 24668, status: 'done', prompt: 7011, reused: 2383, output: 13516, tps: 23.32, promptTps: 1290.92, durationMs: 60_000, readingMs: 11628.89, writingMs: 579424.33, blob: null },
     ]);
   });
 
@@ -70,5 +70,38 @@ describe('JournalParser', () => {
       [1, 'time=2026-12-28T18:44:53.518+01:00 level=INFO source=sched.go:803 msg="loaded runners" count=1'],
     ]);
     expect(logs.map((line) => line.text)).toEqual(['time=2026-12-28T18:44:53.518+01:00 level=INFO source=sched.go:803 msg="loaded runners" count=1']);
+  });
+
+  const blob = (digit: string) => `sha256-${digit.repeat(64)}`;
+  const load = (digit: string) => `time=x level=INFO source=server.go:108 msg="using llama-server for model" model=/m/blobs/${blob(digit)}`;
+  const config = 'time=x level=INFO msg="server config" env="map[HTTPS_PROXY:http://me:pw@proxy:3128 NO_PROXY: OLLAMA_KEEP_ALIVE:1h]"';
+  const run = (task: number, at: number): [number, string][] => [
+    [at, `slot launch_slot_: id  0 | task ${task} | processing task, is_child = 0`],
+    [at + 1, `slot      release: id  0 | task ${task} | stop processing: n_tokens = 10, truncated = 0`],
+  ];
+
+  it('names the model of a request only when no other can be loaded', () => {
+    expect(feed([[0, load('a')], ...run(1, 1)]).requests[0]!.blob).toBeNull(); // the start was not seen
+    const { requests } = feed([[0, config], [1, load('a')], ...run(1, 2), [5, load('b')], ...run(2, 6)]);
+    expect(requests.map((request) => request.blob)).toEqual([blob('a'), null]);
+  });
+
+  it('adds up what a model takes while it loads', () => {
+    const { loads } = feed([
+      [0, load('a')], [1, 'load_tensors: offloaded 42/42 layers to GPU'], [1, 'load_tensors:        CUDA0 model buffer size = 100.00 MiB'], [1, 'load_tensors:    CUDA_Host model buffer size =   4.00 MiB'],
+      [1, 'llama_kv_cache:      CUDA0 KV buffer size =  20.00 MiB'], [1, 'llama_memory_recurrent:      CUDA0 RS buffer size =   2.00 MiB'], [1, 'sched_reserve:      CUDA0 compute buffer size =  7.00 MiB'],
+      [8, 'time=x level=INFO source=llama_server.go:1557 msg="llama-server started in 8.30 seconds"'], [9, 'llama_kv_cache:      CUDA0 KV buffer size =  20.00 MiB'],
+    ]);
+    const mib = 1024 * 1024;
+    expect(loads.get(blob('a'))).toEqual({
+      at: 0, tookMs: 8300, layersOnGpu: 42, layers: 42, gpu: { weights: 100 * mib, context: 22 * mib, compute: 7 * mib }, cpu: { weights: 4 * mib, context: 0, compute: 0 },
+    });
+  });
+
+  it('counts repeated warnings, and hides passwords in the log', () => {
+    const { problems, logs } = feed([[1, config], [2, 'time=a level=WARN msg="again"'], [3, 'time=b level=ERROR msg="once"'], [4, 'time=c level=WARN msg="again"']]);
+    expect(problems.map(({ at, firstAt, count }) => [at, firstAt, count])).toEqual([[3000, 3000, 1], [4000, 2000, 2]]);
+    expect(logs[0]!.text).toContain('HTTPS_PROXY:<hidden> NO_PROXY: OLLAMA_KEEP_ALIVE:1h');
+    expect(logs[0]!.text).not.toContain('pw');
   });
 });

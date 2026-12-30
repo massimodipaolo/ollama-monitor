@@ -1,7 +1,7 @@
 import { Collector, type CollectorOptions } from './collect/collector.js';
-import { AvailableModels, readOllama } from './collect/ollama.js';
+import { AvailableModels, ModelDetails, readOllama } from './collect/ollama.js';
 import { fetchJson, HttpError } from './http.js';
-import { emptyHistory, type Snapshot } from './types.js';
+import { emptyHistory, type ModelDetail, type Snapshot } from './types.js';
 
 export interface Update {
   snapshot: Snapshot | null;
@@ -12,16 +12,24 @@ export interface Source {
   /** What the header shows as the connection. */
   label: string;
   start(listener: (update: Update) => void): () => void;
+  /** Asks for the details of one model, when the user opens it. */
+  model?(name: string): Promise<ModelDetail>;
 }
 
 export function localSource(options: CollectorOptions): Source {
+  let collector: Collector | undefined;
   return {
     label: `local ${options.ollamaUrl}`,
+    async model(name) {
+      const detail = await collector?.model(name);
+      if (!detail) throw new Error('Ollama no longer has this model');
+      return detail;
+    },
     start(listener) {
-      const collector = new Collector(options);
+      collector = new Collector(options);
       collector.subscribe((snapshot) => listener({ snapshot, error: null }));
       collector.start().catch((error: Error) => listener({ snapshot: null, error: error.message }));
-      return () => collector.stop();
+      return () => collector?.stop();
     },
   };
 }
@@ -62,14 +70,25 @@ async function readPlainOllama(url: string, library: AvailableModels): Promise<S
   };
 }
 
+async function readRemoteModel(url: string, name: string, token: string | undefined): Promise<ModelDetail> {
+  try {
+    return await fetchJson<ModelDetail>(`${url}/v1/model?name=${encodeURIComponent(name)}`, { token, timeoutMs: 12_000 });
+  } catch (error) {
+    if (error instanceof HttpError && error.status === 404) throw new Error('The monitor server does not know this model, or is older than this client');
+    throw error;
+  }
+}
+
 export function remoteSource(url: string, token?: string, intervalMs = 1000): Source {
+  const details = new ModelDetails(url);
+  let plain = false; // once known, stop asking Ollama for a page it does not have: it logs every call
   return {
     label: url,
+    model: (name) => (plain ? details.read(name) : readRemoteModel(url, name, token)),
     start(listener) {
       let stopped = false;
       let timer: NodeJS.Timeout | undefined;
       const library = new AvailableModels(url);
-      let plain = false; // once known, stop asking Ollama for a page it does not have: it logs every call
       const loop = async () => {
         const update = await (plain ? readPlainOllama(url, library) : readRemote(url, token, library)).then(
           (snapshot): Update => ({ snapshot, error: null }),

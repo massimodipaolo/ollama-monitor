@@ -3,8 +3,10 @@ import { render } from 'ink-testing-library';
 import { describe, expect, it } from 'vitest';
 import type { Source } from '../src/source.js';
 import type { Snapshot } from '../src/types.js';
+import { parseShow } from '../src/collect/ollama.js';
 import { App, Screen, VIEWS } from '../src/ui/app.js';
 import { clean, duration, spark } from '../src/ui/format.js';
+import { sectionsOf, visible } from '../src/ui/rows.js';
 import { THEMES } from '../src/ui/widgets.js';
 import { sample } from './sample.js';
 
@@ -13,7 +15,7 @@ const screen = (over: Partial<Parameters<typeof Screen>[0]> = {}) => {
   return renderToString(
     <Screen
       snapshot={sample} error={null} stale={false} frozen={false} label="local" view={0} theme={THEMES[0]!} width={width} height={34}
-      filter="" typing={false} offset={0} help={false} {...over}
+      filter="" typing={false} selected={0} problemsOnly={false} detail={null} help={false} {...over}
     />,
     { columns: width },
   );
@@ -54,7 +56,7 @@ describe('Screen', () => {
 
   it.each([[80, 23], [110, 34], [140, 50]])('keeps GPU specs, detection, processes and clients on the Hardware view in %i x %i', (width, height) => {
     const text = screen({ view: 4, width, height });
-    for (const part of ['0 GB10', '2,522 / 3,003', 'shared', 'driver 580.196.07', 'CUDA  NVIDIA GB10, 121.7 GiB, integrated, compute 12.1', 'server', 'runner mistral-5-nano', '52785', '52.1', '43m01s', '127.0.0.1 x5', 'Disk read']) {
+    for (const part of ['0 GB10', '2,522 / 3,003', 'shared', 'swap 0.0 GB', 'GB free', 'CUDA  NVIDIA GB10, 121.7 GiB, integrated, compute 12.1', 'server', 'runner mistral-5-nano', '52785', '52.1', '43m01s', '127.0.0.1 x5', 'Disk read']) {
       expect(text).toContain(part);
     }
   });
@@ -70,8 +72,8 @@ describe('Screen', () => {
     const models = (over = {}) => screen({ view: 3, width: 140, height: 24, ...over });
     for (const part of ['Loaded models (1)', 'Available models (1-14 of 20)', 'gemma4:13b', '1024K', '2026-12-28', 'vision, tools, thinking']) expect(models()).toContain(part);
     expect(models()).not.toContain('gemma4:14b');
-    expect(models({ offset: 10 })).toContain('Available models (11-20 of 20)');
-    expect(models({ offset: 10 })).toContain('gemma4:19b');
+    expect(models({ selected: 20 })).toContain('Available models (7-20 of 20)');
+    expect(models({ selected: 20 })).toContain('gemma4:19b');
     expect(models({ filter: 'gemma4:7b' })).toContain('Available models (1)');
     const { available, ...old } = sample;
     expect(models({ snapshot: old })).toContain('Not reported');
@@ -84,7 +86,90 @@ describe('Screen', () => {
   });
 });
 
+describe('Details', () => {
+  const model = { detail: null, error: null };
+  const opened = (view: number, index: number, over = {}) => {
+    const row = sectionsOf(view, sample, '').flat()[index]!;
+    return screen({ view, height: 50, detail: { row, gone: false, offset: 0, model, ...over } });
+  };
+
+  it.each([
+    [0, 0, ['Request 50', 'stopped before it ended', 'writing answer', '9m54s (99%)', '23.3 tok/s']],
+    [1, 0, ['Slot 0', '9m12s', '33m35s more', 'temperature', 'top k']],
+    [2, 30, ['HTTP call', 'POST /api/chat', '8m10s']],
+    [3, 0, ['42 of 42', '47.3 weights + 2.9 context + 1.7 compute', 'asking Ollama']],
+    [4, 0, ['NVIDIA GB10', '9m53s since the driver', 'shared with the CPU']],
+    [4, 1, ['Ollama server', 'keep alive', '1h0m0s', '0 by systemd']],
+    [4, 2, ['Model runner', 'flash on', '52.1 GB']],
+    [4, 3, ['Connected clients', '5 open', '127.0.0.1']],
+    [5, 0, ['Log line', 'msg="careful"']],
+  ])('opens row %# of the views', (view, index, parts) => {
+    for (const part of parts) expect(opened(view, index)).toContain(part);
+  });
+
+  it('fits every row of every view in a small terminal', () => {
+    VIEWS.forEach((_, view) => sectionsOf(view, sample, '').flat().forEach((row) => {
+      const lines = screen({ view, width: 80, height: 23, detail: { row, gone: true, offset: 0, model } }).split('\n');
+      expect(lines.length).toBeLessThanOrEqual(23);
+      expect(lines.at(-1)).toContain('Esc back');
+    }));
+  });
+
+  it('shows the model when Ollama has answered, or why it did not', () => {
+    const detail = parseShow('m', { model_info: { 'general.architecture': 'nemochonk', 'nemochonk.expert_count': 512, 'nemochonk.expert_used_count': 10 }, parameters: 'top_p 1' });
+    const text = opened(3, 1, { model: { detail, error: null } });
+    for (const part of ['nemochonk', '512, 10 used per token', 'Default parameters', 'top p']) expect(text).toContain(part);
+    expect(opened(3, 1, { model: { detail: null, error: 'it is gone' } })).toContain('it is gone');
+  });
+
+  it('keeps the selected row in the part that is shown', () => {
+    const items = Array.from({ length: 30 }, (_, i) => i);
+    for (const selected of [0, 7, 15, 29]) {
+      const part = visible(items, 10, selected);
+      expect([part.items.length, part.items[part.selected]]).toEqual([10, selected]);
+    }
+    expect(visible(items, 10, -1)).toMatchObject({ start: 0, selected: -1 });
+  });
+});
+
 describe('App', () => {
+  it('selects, opens and closes rows, and stays on a row when new ones come in', async () => {
+    let push: (snapshot: Snapshot) => void = () => {};
+    const source: Source = {
+      label: 'test',
+      model: async (name) => parseShow(name, { requires: '0.40.25' }),
+      start(listener) {
+        push = (snapshot) => listener({ snapshot, error: null });
+        push(sample);
+        return () => {};
+      },
+    };
+    const app = render(<App source={source} />);
+    const type = async (...keys: string[]) => {
+      for (const key of keys) {
+        app.stdin.write(key);
+        await new Promise((resolve) => setTimeout(resolve, 40));
+      }
+      return app.lastFrame()!;
+    };
+    await type('3');
+    expect(await type('j', 'j', '\r')).toContain('Request 48');
+    push({ ...sample, requests: [{ ...sample.requests[0]!, at: sample.requests[0]!.at + 1, task: 77 }, ...sample.requests] });
+    expect(await type('\r', '\r')).toContain('Request 48');
+    push({ ...sample, requests: [] });
+    expect(await type('x')).toContain('no longer listed');
+    expect(await type('\u001b')).toContain('Finished generations (0)');
+    push(sample);
+    expect(await type('4', 'n', '\r')).toContain('0.40.25 or newer');
+    expect(await type('6', 'e')).toContain('x26');
+    await type('3');
+    for (let i = 0; i < 5; i++) app.stdin.write('j'); // faster than the screen is drawn
+    await type();
+    await new Promise((resolve) => setTimeout(resolve, 60));
+    expect(await type('\r')).toContain('Request 45');
+    app.unmount();
+  });
+
   it('switches views, filters and freezes', async () => {
     let push: (snapshot: Snapshot) => void = () => {};
     const source: Source = {

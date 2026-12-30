@@ -1,6 +1,6 @@
 import { spawn, type ChildProcess } from 'node:child_process';
 import { createInterface } from 'node:readline';
-import type { HttpRecord, LogLine, Num, RequestRecord } from '../types.js';
+import type { HttpRecord, LogLine, ModelLoad, Num, Problem, RequestRecord } from '../types.js';
 
 const GIN = /^\[GIN\] \S+ - \S+ \|\s*(\d+) \|\s*(\S+) \|\s*(\S+) \|\s*(\S+)\s+"(.*)"/;
 const SLOT = /^slot\s+\S+: id\s+(\d+) \| task (-?\d+) \| (.*)$/;
@@ -17,6 +17,24 @@ const OWN_POLL = /\|\s+(127\.0\.0\.1|::1) \| GET\s+"\/api\/(ps|tags|version)"/;
 /** Calls after which the list of available models may differ. */
 const CHANGES_MODELS = /^\/api\/(pull|create|copy|delete)$/;
 
+/** The only lines worth reading back: the rest is progress, which on a busy day is most of the log. */
+const HISTORY = [
+  '^\\[GIN\\] ', '^time=\\S+ level=(INFO|WARN|ERROR) ', '^slot .*(processing task|task\\.n_tokens = |cached n_tokens = |eval time =|stop processing)',
+  '^srv\\s+stop: cancel task', '^load_tensors: offloaded', ' buffer size =',
+].join('|');
+
+const LOADING = /msg="using llama-server for model" model=\S*(sha256-[0-9a-f]{64})/;
+const LAYERS = /^load_tensors: offloaded (\d+)\/(\d+) layers to GPU/;
+const BUFFER = /^\w+:\s+(\S+)\s+(model|KV|RS|rotation|compute|output) buffer size =\s*([\d.]+) MiB/;
+const LOADED = /msg="llama-server started in ([\d.]+) seconds"/;
+const MIB = 1024 * 1024;
+
+/** The server prints its environment, where proxy addresses and the like can hold passwords. */
+export const redact = (line: string) =>
+  line
+    .replace(/\/\/[^\s/@"]+@/g, '//<hidden>@')
+    .replace(/\b(\w*(?:PROXY|KEY|TOKEN|SECRET|PASSWORD)):(?!\s|\])[^\s\]]+/gi, (all, name: string) => (line.includes('msg="server config"') ? `${name}:<hidden>` : all));
+
 interface Active {
   slot: number;
   task: number;
@@ -27,6 +45,8 @@ interface Active {
   tps: Num;
   promptTps: Num;
   promptMs: Num;
+  writingMs: Num;
+  blob: string | null;
   finished: boolean;
   cancelled: boolean;
 }
@@ -37,19 +57,37 @@ const last = <T>(items: T[], limit: number) => {
 
 /** Turns Ollama / llama-server journal lines into finished requests, HTTP calls and a readable log tail. */
 export class JournalParser {
-  readonly requests: Omit<RequestRecord, 'model'>[] = [];
+  readonly requests: (Omit<RequestRecord, 'model'> & { blob: string | null })[] = [];
   readonly http: HttpRecord[] = [];
   readonly logs: LogLine[] = [];
   /** Epoch ms of the last call that added or removed a model. */
   modelsChangedAt = 0;
+  /** By weights file. */
+  readonly loads = new Map<string, ModelLoad>();
+  private loading: ModelLoad | undefined;
+  /** Weights files loaded since the server started; undefined when its start was not seen, so that others may be loaded too. */
+  private blobs: Set<string> | undefined;
+  private problemsByText = new Map<string, Problem>();
   private active = new Map<string, Active>();
+
+  /** Warnings and errors, latest last, each once. */
+  get problems(): Problem[] {
+    return [...this.problemsByText.values()];
+  }
+
+  startedAt(slot: number, task: number): Num {
+    return this.active.get(`${slot}:${task}`)?.startedAt ?? null;
+  }
 
   push(at: number, line: string): void {
     if (OWN_POLL.test(line)) return;
     if (LOGGABLE.test(line) && !NOISE.test(line)) {
-      this.logs.push({ at, text: line.slice(0, 400) });
+      const text = redact(line).slice(0, 1000);
+      this.logs.push({ at, text });
       last(this.logs, 300);
+      if (/^time=\S+ level=(WARN|ERROR) /.test(line)) this.problem(at, text);
     }
+    if (this.loadLine(at, line)) return;
     const gin = GIN.exec(line);
     if (gin) {
       const [, status, duration, client, method, path] = gin as unknown as string[];
@@ -67,13 +105,51 @@ export class JournalParser {
     if (slot) this.slotLine(at, Number(slot[1]), Number(slot[2]), slot[3]!);
   }
 
+  private problem(at: number, text: string): void {
+    const key = text.replace(/^time=\S+ /, '');
+    const known = this.problemsByText.get(key);
+    this.problemsByText.delete(key); // and back in at the end
+    this.problemsByText.set(key, { at, text, count: (known?.count ?? 0) + 1, firstAt: known?.firstAt ?? at });
+    if (this.problemsByText.size > 100) this.problemsByText.delete(this.problemsByText.keys().next().value!);
+  }
+
+  private loadLine(at: number, line: string): boolean {
+    if (line.includes('msg="server config"')) this.blobs = new Set();
+    let m = LOADING.exec(line);
+    if (m) {
+      const none = () => ({ weights: 0, context: 0, compute: 0 });
+      this.loading = { at, tookMs: null, layersOnGpu: null, layers: null, gpu: none(), cpu: none() };
+      this.loads.delete(m[1]!);
+      this.loads.set(m[1]!, this.loading);
+      if (this.loads.size > 50) this.loads.delete(this.loads.keys().next().value!);
+      this.blobs?.add(m[1]!);
+      return true;
+    }
+    const load = this.loading;
+    if (!load) return false;
+    if ((m = LAYERS.exec(line))) {
+      load.layersOnGpu = Number(m[1]);
+      load.layers = Number(m[2]);
+    } else if ((m = BUFFER.exec(line))) {
+      const side = /^CPU|Host/.test(m[1]!) ? load.cpu : load.gpu;
+      const kind = m[2] === 'model' ? 'weights' : m[2] === 'compute' || m[2] === 'output' ? 'compute' : 'context';
+      side[kind] += Number(m[3]) * MIB;
+    } else if ((m = LOADED.exec(line))) {
+      load.tookMs = Number(m[1]) * 1000;
+      this.loading = undefined; // anything later is not about loading
+    } else return false;
+    return true;
+  }
+
   private slotLine(at: number, slot: number, task: number, rest: string): void {
     const key = `${slot}:${task}`;
     if (rest.startsWith('processing task')) {
       // A slot runs one task at a time, so an older entry can only be one whose end was never logged.
       for (const [other, entry] of this.active) if (entry.slot === slot && at - entry.startedAt > 86_400_000) this.active.delete(other);
       this.active.set(key, {
-        slot, task, startedAt: at, prompt: null, reused: null, output: null, tps: null, promptTps: null, promptMs: null, finished: false, cancelled: false,
+        slot, task, startedAt: at, prompt: null, reused: null, output: null, tps: null, promptTps: null, promptMs: null, writingMs: null, finished: false, cancelled: false,
+        // Runner lines do not name their model. With a single one loaded since the start there is no doubt.
+        blob: this.blobs?.size === 1 ? [...this.blobs][0]! : null,
       });
       return;
     }
@@ -87,6 +163,7 @@ export class JournalParser {
       entry.promptTps = Number(m[2]);
     } else if ((m = /^\s*(prompt eval|eval) time =\s*([\d.]+) ms \/\s*(\d+) tokens.*?([\d.]+) tokens per second/.exec(rest))) {
       if (m[1] === 'eval') {
+        entry.writingMs = Number(m[2]);
         entry.output = Number(m[3]);
         entry.tps = Number(m[4]);
         entry.finished = true;
@@ -105,25 +182,33 @@ export class JournalParser {
         at, slot, task,
         status: entry.finished && !entry.cancelled ? 'done' : 'stopped',
         prompt: entry.prompt, reused: entry.reused, output: entry.output, tps: entry.tps, promptTps: entry.promptTps,
-        durationMs: at - entry.startedAt,
+        durationMs: at - entry.startedAt, readingMs: entry.promptMs, blob: entry.blob,
+        writingMs: entry.writingMs ?? (entry.output !== null && entry.tps ? (entry.output / entry.tps) * 1000 : null),
       });
-      last(this.requests, 200);
+      last(this.requests, 5000);
     }
   }
 }
 
-/** Follows the unit's journal, starting with recent lines so the request list is not empty at launch. */
-export function followJournal(unit: string, parser: JournalParser, onError: (message: string | null) => void): () => void {
+export interface Journal {
+  /** Resolves once the past has been read, or could not be. */
+  ready: Promise<void>;
+  stop(): void;
+}
+
+/** Reads the unit's journal back to `since`, then follows it. */
+export function followJournal(unit: string, since: number, parser: JournalParser, onError: (message: string | null) => void): Journal {
   let child: ChildProcess | undefined;
   let timer: NodeJS.Timeout | undefined;
   let stopped = false;
   let cursor: string | undefined;
-  const start = () => {
-    const from = cursor ? [`--after-cursor=${cursor}`] : ['-n', '5000'];
-    child = spawn('journalctl', ['-u', unit, '-f', ...from, '-o', 'json', '--output-fields=MESSAGE'], { stdio: ['ignore', 'pipe', 'pipe'] });
+  const run = (args: string[], onEnd: (reason: string) => void) => {
+    child = spawn('journalctl', ['-u', unit, '-o', 'json', '--output-fields=MESSAGE', ...args], { stdio: ['ignore', 'pipe', 'pipe'] });
     let stderr = '';
+    let failure: string | undefined;
     child.stderr!.on('data', (chunk: Buffer) => (stderr = (stderr + chunk).slice(-500)));
-    createInterface({ input: child.stdout! }).on('line', (raw) => {
+    const lines = createInterface({ input: child.stdout! });
+    lines.on('line', (raw) => {
       try {
         const row = JSON.parse(raw) as { MESSAGE?: unknown; __REALTIME_TIMESTAMP: string; __CURSOR: string };
         cursor = row.__CURSOR;
@@ -133,20 +218,28 @@ export function followJournal(unit: string, parser: JournalParser, onError: (mes
         // A line cut off when journalctl stops is not worth reporting.
       }
     });
-    let ended = false;
-    const end = (reason: string) => {
-      if (stopped || ended) return;
-      ended = true;
-      onError(`Journal of unit "${unit}" is not readable: ${reason}`);
-      timer = setTimeout(start, 5000);
-    };
-    child.on('error', (error) => end(error.message));
-    child.on('close', () => end(stderr.trim().split('\n')[0] || 'journalctl stopped'));
+    child.on('error', (error) => (failure = error.message));
+    // Not the end of the process: its last lines may still be on their way.
+    lines.on('close', () => !stopped && onEnd(failure ?? (stderr.trim().split('\n')[0] || 'journalctl stopped')));
   };
-  start();
-  return () => {
-    stopped = true;
-    clearTimeout(timer);
-    child?.kill();
+  const follow = () =>
+    run(['-f', ...(cursor ? ['--no-tail', `--after-cursor=${cursor}`] : ['-n', '5000'])], (reason) => {
+      onError(`Journal of unit "${unit}" is not readable: ${reason}`);
+      timer = setTimeout(follow, 5000);
+    });
+  const ready = new Promise<void>((resolve) => {
+    // Without a match, or without --grep in this systemd, there is no cursor and following starts with recent lines.
+    run(['--no-pager', '--since', `@${Math.floor(since / 1000)}`, '--grep', HISTORY, '--case-sensitive=yes'], () => {
+      follow();
+      resolve();
+    });
+  });
+  return {
+    ready,
+    stop() {
+      stopped = true;
+      clearTimeout(timer);
+      child?.kill();
+    },
   };
 }

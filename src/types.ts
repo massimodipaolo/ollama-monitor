@@ -9,6 +9,25 @@ export interface Model {
   params: string | null;
   quant: string | null;
   expiresAt: string | null;
+  /** null when the log no longer holds the lines of its loading. */
+  load?: ModelLoad | null;
+}
+
+/** Bytes by purpose. */
+export interface MemorySplit {
+  weights: number;
+  context: number;
+  compute: number;
+}
+
+/** What the runner logged while it loaded a model. */
+export interface ModelLoad {
+  at: number;
+  tookMs: Num;
+  layersOnGpu: Num;
+  layers: Num;
+  gpu: MemorySplit;
+  cpu: MemorySplit;
 }
 
 /** A model on Ollama's disk, loaded or not. */
@@ -21,6 +40,34 @@ export interface AvailableModel {
   maxContext: Num;
   capabilities: string[];
   modifiedAt: string | null;
+}
+
+/** What Ollama tells about one model when asked, without its template, licence text or system prompt. */
+export interface ModelDetail {
+  name: string;
+  architecture: string | null;
+  family: string | null;
+  format: string | null;
+  params: string | null;
+  quant: string | null;
+  parent: string | null;
+  layers: Num;
+  experts: Num;
+  expertsUsed: Num;
+  embedding: Num;
+  vocabulary: Num;
+  maxContext: Num;
+  /** The context Ollama would load it with. */
+  servingContext: Num;
+  /** Defaults set in the Modelfile, as "name value". */
+  parameters: string[];
+  thinking: string[];
+  thinkingDefault: string | null;
+  capabilities: string[];
+  license: string | null;
+  requires: string | null;
+  /** Length of the system prompt built into the model, 0 when there is none. */
+  systemPrompt: number;
 }
 
 export type SlotState = 'idle' | 'reading' | 'generating';
@@ -40,6 +87,10 @@ export interface Slot {
   maxOutput: Num;
   /** Generation speed while generating, prompt speed while reading. */
   tps: Num;
+  /** Since the task started; null when its start is not in the log. */
+  elapsedMs?: Num;
+  /** Sampling settings of the running request. */
+  settings?: Record<string, string> | null;
 }
 
 export type RequestStatus = 'done' | 'stopped';
@@ -58,6 +109,22 @@ export interface RequestRecord {
   tps: Num;
   promptTps: Num;
   durationMs: number;
+  readingMs?: Num;
+  writingMs?: Num;
+}
+
+export interface Totals {
+  requests: number;
+  stopped: number;
+  prompt: number;
+  output: number;
+  tps: Num;
+}
+
+/** Finished requests since the server's midnight. A null model is one that could not be told. */
+export interface Today extends Totals {
+  since: number;
+  models: (Totals & { model: string | null })[];
 }
 
 export interface HttpRecord {
@@ -72,6 +139,12 @@ export interface HttpRecord {
 export interface LogLine {
   at: number;
   text: string;
+}
+
+/** A warning or error, with how often it was logged. `at` is the last time. */
+export interface Problem extends LogLine {
+  count: number;
+  firstAt: number;
 }
 
 /** One graphics card, as nvidia-smi describes it. */
@@ -92,6 +165,8 @@ export interface GpuCard {
   pstate: string | null;
   driver: string | null;
   bus: string | null;
+  /** null when the driver does not tell. Times are since the driver was loaded. */
+  throttle?: { reasons: string[]; powerMs: Num; heatMs: Num } | null;
 }
 
 /** A device Ollama found at its start and will run models on, in its own words. `library` is "cpu" when it found no GPU. */
@@ -133,6 +208,14 @@ export interface Host {
   /** null when Ollama's log does not say. */
   detected?: DetectedDevice[] | null;
   processes?: OllamaProcess[];
+  swap?: { used: Num; total: Num };
+  /** Over 1, 5 and 15 minutes. */
+  loadAverage?: number[];
+  /** The disk that holds the models, and what they take of it. */
+  storage?: { free: Num; total: Num; models: Num } | null;
+  service?: { restarts: Num; peakMemory: Num } | null;
+  /** Chosen settings of the Ollama server, from its log. */
+  config?: Record<string, string> | null;
 }
 
 export const SERIES = ['gen', 'prompt', 'gpu', 'mem', 'temp', 'power', 'cpu', 'disk', 'conns'] as const;
@@ -155,8 +238,13 @@ export interface Snapshot {
   connections: { total: number; clients: { address: string; count: number }[] } | null;
   rates: { gen: Num; prompt: Num };
   requests: RequestRecord[];
+  /** null while the log is still being read. */
+  today?: Today | null;
+  /** What deserves a look now, in words for the user. */
+  alerts?: string[];
   http: HttpRecord[];
   logs: LogLine[];
+  problems?: Problem[];
   host: Host | null;
   history: History;
   /** Why something is missing, in words for the user. */

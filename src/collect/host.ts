@@ -1,6 +1,6 @@
 import { spawn, type ChildProcess } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
-import { availableParallelism, hostname } from 'node:os';
+import { availableParallelism, hostname, loadavg } from 'node:os';
 import { createInterface } from 'node:readline';
 import type { GpuCard, Host, Num } from '../types.js';
 
@@ -26,6 +26,23 @@ export function parseGpu(line: string): GpuCard | null {
     index: Number(index), name, util: num(util), temp: num(temp), power: num(power), powerLimit: num(powerLimit), clock: num(clock), clockMax: num(clockMax),
     memUsed: mib(used), memTotal: mib(total), fan: num(fan), pstate: text(pstate), driver: text(driver), bus: text(bus),
   };
+}
+
+const THROTTLE_FIELDS = `index,clocks_event_reasons.active,${['sw_power_cap', 'sw_thermal_slowdown', 'hw_thermal_slowdown'].map((name) => `clocks_event_reasons_counters.${name}`).join(',')}`;
+
+/** Reasons are bits; being idle or set to a fixed clock is not a slowdown. */
+export function parseThrottle(line: string): { index: number; throttle: NonNullable<GpuCard['throttle']> } | null {
+  const [index, active, power, soft, hard] = line.split(',').map((cell) => cell.trim());
+  if (!/^\d+$/.test(index ?? '') || !/^0x[0-9a-f]+$/i.test(active ?? '')) return null;
+  const bits = Number(active);
+  const has = (mask: number) => (bits & mask) !== 0;
+  const reasons = [has(0x04) && 'power limit', has(0x60) && 'heat', has(0x80) && 'power supply', has(0x08) && !has(0xc0) && 'hardware'].filter((reason) => reason !== false);
+  const ms = (cell: string | undefined) => {
+    const value = num(cell);
+    return value === null ? null : value / 1000;
+  };
+  const [byDriver, byHardware] = [ms(soft), ms(hard)];
+  return { index: Number(index), throttle: { reasons, powerMs: ms(power), heatMs: byDriver === null && byHardware === null ? null : (byDriver ?? 0) + (byHardware ?? 0) } };
 }
 
 const COMPUTE_POLL_S = 5;
@@ -81,6 +98,7 @@ export class HostReader {
   gpuError: string | null = null;
   readonly gpuMemory = new GpuMemory();
   private gpus = new Map<number, { at: number; gpu: GpuCard }>();
+  private throttles = new Map<number, { at: number; throttle: GpuCard['throttle'] }>();
   private children = new Map<string, ChildProcess>();
   private timers = new Map<string, NodeJS.Timeout>();
   private stopped = false;
@@ -93,6 +111,11 @@ export class HostReader {
       this.gpus.set(gpu.index, { at: Date.now(), gpu });
       this.gpuError = null;
     }, () => (this.gpuError = 'No GPU readings: nvidia-smi is not available'));
+    // Apart from the rest because older drivers do not know these fields, and would then report nothing at all.
+    this.follow(`--query-gpu=${THROTTLE_FIELDS}`, 5, (line) => {
+      const row = parseThrottle(line);
+      if (row) this.throttles.set(row.index, { at: Date.now(), throttle: row.throttle });
+    });
     this.follow('--query-compute-apps=pid,gpu_uuid,used_memory', COMPUTE_POLL_S, (line) => this.gpuMemory.push(line, Date.now()));
   }
 
@@ -131,7 +154,11 @@ export class HostReader {
     this.previous = { at, busy, total, read, written };
     const perSecond = (now: Num, then: Num | undefined) =>
       before && now !== null && then != null && at > before.at ? ((now - then) * 1024 * 1000) / (at - before.at) : null;
-    const cards = [...this.gpus.values()].filter((row) => at - row.at < 5000).map((row) => row.gpu).sort((a, b) => a.index - b.index);
+    const cards = [...this.gpus.values()].filter((row) => at - row.at < 5000).map(({ gpu }) => {
+      const row = this.throttles.get(gpu.index);
+      return { ...gpu, throttle: row && at - row.at < 15_000 ? row.throttle : null };
+    }).sort((a, b) => a.index - b.index);
+    const [swapTotal, swapFree] = [pick(meminfo!, 'SwapTotal'), pick(meminfo!, 'SwapFree')];
     const memTotal = pick(meminfo!, 'MemTotal');
     const available = pick(meminfo!, 'MemAvailable');
     return {
@@ -143,6 +170,8 @@ export class HostReader {
         used: memTotal !== null && available !== null ? (memTotal - available) * 1024 : null,
         total: memTotal === null ? null : memTotal * 1024,
       },
+      swap: { used: swapTotal === null || swapFree === null ? null : (swapTotal - swapFree) * 1024, total: swapTotal === null ? null : swapTotal * 1024 },
+      loadAverage: loadavg(),
       disk: { read: perSecond(read, before?.read), write: perSecond(written, before?.written) },
     };
   }

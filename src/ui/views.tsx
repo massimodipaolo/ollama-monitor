@@ -1,6 +1,8 @@
 import { Box, Text } from 'ink';
-import type { DetectedDevice, GpuCard, HttpRecord, Num, OllamaProcess, RequestRecord, Slot, Snapshot } from '../types.js';
+import type { DetectedDevice, GpuCard, Num, OllamaProcess, RequestRecord, Slot, Snapshot, Totals } from '../types.js';
+import { timeLeft } from './details.js';
 import { clock, duration, fixed, gib, GIB, kilo } from './format.js';
+import { sectionsOf, visible, type Row } from './rows.js';
 import { Bar, Table, Tile, type Cell, type Column, type Theme, type TileProps } from './widgets.js';
 
 export interface ViewProps {
@@ -10,10 +12,17 @@ export interface ViewProps {
   /** Rows the view may use. */
   height: number;
   filter: string;
-  offset: number;
+  /** Index of the selected row, counted through all sections of the view. */
+  selected: number;
+  /** Logs: warnings and errors only. */
+  problemsOnly: boolean;
 }
 
-export const matches = (filter: string, ...fields: unknown[]) => !filter || fields.join(' ').toLowerCase().includes(filter.toLowerCase());
+/** The rows of one kind with the position of the selection among them. */
+function pick<K extends Row['kind']>(rows: Row[], kind: K, room: number, selected: number) {
+  const own = rows.filter((row): row is Extract<Row, { kind: K }> => row.kind === kind);
+  return { ...visible(own, room, selected), count: own.length };
+}
 
 const slotColor = (slot: Slot, theme: Theme) => (slot.state === 'generating' ? theme.accent : theme.reading);
 const ratio = (part: Num | undefined, whole: Num | undefined): Num => (part == null || !whole ? null : part / whole);
@@ -35,7 +44,8 @@ function requestCells(request: RequestRecord, theme: Theme): Record<string, Cell
     reused: fixed(request.reused),
     output: fixed(request.output),
     tps: fixed(request.tps, 1),
-    promptTps: fixed(request.promptTps),
+    reading: duration(request.readingMs),
+    writing: duration(request.writingMs),
     took: duration(request.durationMs),
   };
 }
@@ -47,14 +57,16 @@ const REQUEST_COLUMNS: Record<string, Column> = {
   reused: { title: 'REUSED', width: 7, align: 'right' },
   output: { title: 'OUTPUT', width: 7, align: 'right' },
   tps: { title: 'TOK/S', width: 6, align: 'right' },
-  promptTps: { title: 'READ/S', width: 6, align: 'right' },
+  reading: { title: 'READING', width: 7, align: 'right' },
+  writing: { title: 'WRITING', width: 7, align: 'right' },
   took: { title: 'TOOK', width: 7, align: 'right' },
   model: { title: 'MODEL', width: 28 },
 };
 
-function RequestTable({ requests, keys, theme, empty }: { requests: RequestRecord[]; keys: string[]; theme: Theme; empty: string }) {
+function RequestTable({ requests, keys, theme, empty, selected }: { requests: RequestRecord[]; keys: string[]; theme: Theme; empty: string; selected: number }) {
   return (
     <Table
+      selected={selected}
       columns={keys.map((key) => REQUEST_COLUMNS[key]!)}
       rows={requests.map((request) => {
         const cells = requestCells(request, theme);
@@ -74,6 +86,10 @@ const Notes = ({ snapshot, theme }: { snapshot: Snapshot; theme: Theme }) => (
     ))}
   </>
 );
+
+const tokens = (value: number) => (value >= 1e6 ? `${(value / 1e6).toFixed(1)}M` : value >= 10_000 ? `${Math.round(value / 1000)}K` : fixed(value));
+const totalsText = (all: Totals) =>
+  `${fixed(all.requests)} requests${all.stopped ? `, ${percent(all.stopped / all.requests)} stopped` : ''}   ${tokens(all.prompt)} tokens in, ${tokens(all.output)} out   ${fixed(all.tps, 1)} tok/s`;
 
 function tiles(snapshot: Snapshot, theme: Theme): Omit<TileProps, 'width'>[] {
   const { host, history, rates, connections } = snapshot;
@@ -109,17 +125,19 @@ function tiles(snapshot: Snapshot, theme: Theme): Omit<TileProps, 'width'>[] {
   ];
 }
 
-export function Overview({ snapshot, theme, width, height, filter, offset }: ViewProps) {
+export function Overview({ snapshot, theme, width, height, filter, selected }: ViewProps) {
   const slots = snapshot.slots ?? [];
   const busy = slots.filter((slot) => slot.state !== 'idle');
   const state = overallState(snapshot);
   const color = state === 'Error' ? theme.error : state === 'Reading' ? theme.reading : theme.accent;
   const tileWidth = Math.max(18, Math.floor((width - 3) / 4));
   const all = tiles(snapshot, theme);
-  const tileRows = height >= 24 ? [all.slice(0, 4), all.slice(4)] : [all.slice(0, 4)];
-  const spare = height >= 27 ? 1 : 0;
-  const left = height - 2 - tileRows.length * 5 - spare - snapshot.notes.length;
-  const requests = snapshot.requests.filter((r) => matches(filter, r.status, r.model, r.task));
+  const { today, alerts = [] } = snapshot;
+  const extra = (today === undefined ? 0 : 1) + (alerts.length ? 1 : 0);
+  const tileRows = height - extra >= 23 ? [all.slice(0, 4), all.slice(4)] : [all.slice(0, 4)];
+  const spare = height - extra >= 26 ? 1 : 0;
+  const left = height - 2 - extra - tileRows.length * 5 - spare - snapshot.notes.length;
+  const requests = pick(sectionsOf(0, snapshot, filter)[0]!, 'request', Math.max(1, left - 2), selected);
   const slotWidth = Math.max(28, Math.floor(width * 0.4));
   const slotLimit = Math.max(1, Math.floor((left - 1) / 2));
   const wide = width - slotWidth - 3 >= 60;
@@ -136,6 +154,10 @@ export function Overview({ snapshot, theme, width, height, filter, offset }: Vie
         <Text dimColor>{snapshot.slots ? `${busy.length} / ${slots.length} slots busy` : 'slots not visible'}</Text>
       </Box>
       <Bar value={slots.length ? busy.length / slots.length : null} width={width} color={color} />
+      {today !== undefined && (
+        <Text wrap="truncate"><Text bold color={theme.accent}>{'Today  '}</Text>{today ? totalsText(today) : <Text dimColor>not read from the log</Text>}</Text>
+      )}
+      {alerts.length > 0 && <Text wrap="truncate" color={theme.warn}>{`! ${alerts.join('   ! ')}`}</Text>}
       <Box flexDirection="column" marginTop={spare}>
         {tileRows.map((row, index) => (
           <Box key={index} columnGap={1}>
@@ -164,7 +186,8 @@ export function Overview({ snapshot, theme, width, height, filter, offset }: Vie
         <Box flexDirection="column">
           <Text bold color={theme.accent}>Recent requests</Text>
           <RequestTable
-            requests={requests.slice(offset, offset + Math.max(1, left - 2))}
+            requests={requests.items.map((row) => row.request)}
+            selected={requests.selected}
             keys={keys}
             theme={theme}
             empty={snapshot.mode === 'full' ? 'None finished yet' : 'Not visible over the Ollama API'}
@@ -175,21 +198,23 @@ export function Overview({ snapshot, theme, width, height, filter, offset }: Vie
   );
 }
 
-export function Slots({ snapshot, theme, width, height, filter, offset }: ViewProps) {
-  const slots = (snapshot.slots ?? []).filter((slot) => matches(filter, slot.model, slot.state, slot.task));
+export function Slots({ snapshot, theme, width, height, filter, selected }: ViewProps) {
+  const slots = pick(sectionsOf(1, snapshot, filter)[0]!, 'slot', Math.max(1, Math.floor(height / 5)), selected);
   return (
     <Box flexDirection="column">
-      {!slots.length && <Text dimColor>{snapshot.slots ? 'No slot matches' : 'No runner reports slots'}</Text>}
-      {slots.slice(offset, offset + Math.max(1, Math.floor(height / 5))).map((slot) => {
+      {!slots.count && <Text dimColor>{snapshot.slots ? 'No slot matches' : 'No runner reports slots'}</Text>}
+      {slots.items.map(({ slot }, index) => {
         const reading = slot.state === 'reading';
+        const time = [slot.elapsedMs == null ? '' : `for ${duration(slot.elapsedMs)}`, timeLeft(slot) === null ? '' : `at most ${duration(timeLeft(slot))} more`].filter(Boolean).join(', ');
         const [done, whole] = reading ? [slot.promptDone, slot.promptTokens] : [slot.output, slot.maxOutput];
         return (
           <Box key={slot.key} flexDirection="column" marginBottom={1}>
             <Text wrap="truncate">
-              <Text bold color={theme.accent}>{`Slot ${slot.id}  `}</Text>
+              <Text bold color={theme.accent} inverse={index === slots.selected}>{`Slot ${slot.id}`}</Text>
+              {'  '}
               <Text color={slot.state === 'idle' ? undefined : slotColor(slot, theme)} dimColor={slot.state === 'idle'}>{slot.state.padEnd(12)}</Text>
               {`${slot.model ?? '--'}`}
-              <Text dimColor>{slot.task === null ? '' : `  task ${slot.task}`}</Text>
+              <Text dimColor>{time && `  ${time}`}</Text>
             </Text>
             <Text wrap="truncate">
               {`${fixed(slot.tps, 1)} tok/s   prompt ${fixed(slot.promptTokens)} (${fixed(slot.reused)} reused)   output ${fixed(slot.output)}`}
@@ -212,32 +237,37 @@ export function Slots({ snapshot, theme, width, height, filter, offset }: ViewPr
   );
 }
 
-const byRequest = (filter: string) => (r: RequestRecord) => matches(filter, r.status, r.model, r.task);
-const byHttp = (filter: string) => (r: HttpRecord) => matches(filter, r.status, r.client, r.method, r.path);
-
-export function Requests({ snapshot, theme, height, width, filter, offset }: ViewProps) {
-  const requests = snapshot.requests.filter(byRequest(filter));
-  const http = snapshot.http.filter(byHttp(filter));
-  const top = Math.max(2, Math.floor((height - 5) / 2));
-  const bottom = Math.max(2, height - 5 - top);
+export function Requests({ snapshot, theme, height, width, filter, selected }: ViewProps) {
+  const [requestRows, httpRows] = sectionsOf(2, snapshot, filter) as [Row[], Row[]];
+  const perModel = snapshot.today?.models ?? [];
+  const summary = Math.min(3, perModel.length);
+  const left = height - 5 - summary;
+  const top = Math.max(2, Math.floor(left / 2));
+  const requests = pick(requestRows, 'request', top, selected);
+  const http = pick(httpRows, 'http', Math.max(2, left - top), selected - requestRows.length);
   const pathWidth = Math.max(12, width - 50);
   return (
     <Box flexDirection="column">
-      <Text bold color={theme.accent}>{`Finished generations (${requests.length})`}</Text>
+      <Text bold color={theme.accent}>{`Finished generations (${requests.count})`}</Text>
+      {perModel.slice(0, summary).map((own) => (
+        <Text key={own.model} wrap="truncate"><Text dimColor>{'today  '}</Text>{`${own.model ?? 'unknown model'}   ${totalsText(own)}`}</Text>
+      ))}
       <RequestTable
-        requests={requests.slice(offset, offset + top)}
-        keys={['time', 'status', 'prompt', 'reused', 'output', 'tps', 'promptTps', 'took', 'model']}
+        requests={requests.items.map((row) => row.request)}
+        selected={requests.selected}
+        keys={['time', 'status', 'prompt', ...(width >= 100 ? ['reused'] : []), 'output', 'tps', 'reading', 'writing', 'took', 'model']}
         theme={theme}
         empty="None"
       />
       <Text> </Text>
-      <Text bold color={theme.accent}>{`HTTP calls (${http.length})`}</Text>
+      <Text bold color={theme.accent}>{`HTTP calls (${http.count})`}</Text>
       <Table
+        selected={http.selected}
         columns={[
           { title: 'TIME', width: 8 }, { title: 'CODE', width: 4 }, { title: 'TOOK', width: 10, align: 'right' },
           { title: 'CLIENT', width: 15 }, { title: 'ENDPOINT', width: pathWidth },
         ]}
-        rows={http.slice(offset, offset + bottom).map((call) => [
+        rows={http.items.map(({ call }) => [
           clock(call.at),
           { text: String(call.status), color: call.status < 400 ? theme.accent : call.status < 500 ? theme.warn : theme.error },
           call.duration, call.client, `${call.method} ${call.path}`,
@@ -248,34 +278,45 @@ export function Requests({ snapshot, theme, height, width, filter, offset }: Vie
   );
 }
 
-const byName = (filter: string) => (model: { name: string }) => matches(filter, model.name);
+/** Whether the weights fit in the memory that is free now; the context needs some more on top. */
+function fits(size: Num, snapshot: Snapshot): string {
+  const { host } = snapshot;
+  const own = host?.gpu?.memTotal != null;
+  const [used, total] = own ? [host.gpu!.memUsed, host.gpu!.memTotal] : [host?.mem.used, host?.mem.total];
+  if (size === null || used == null || total == null) return '--';
+  return size <= total - used ? 'yes' : size <= total ? 'if freed' : own ? 'partly' : 'no';
+}
 
-export function Models({ snapshot, theme, width, height, filter, offset }: ViewProps) {
+export function Models({ snapshot, theme, width, height, filter, selected }: ViewProps) {
   const now = Date.now();
-  const loaded = snapshot.models.filter(byName(filter));
-  const available = snapshot.available?.filter(byName(filter));
+  const [loadedRows, availableRows] = sectionsOf(3, snapshot, filter) as [Row[], Row[]];
   const wide = width >= 121;
-  const nameWidth = Math.max(20, Math.min(56, width - (wide ? 81 : 53)));
+  const dated = width >= 100;
+  const nameWidth = Math.max(20, Math.min(56, width - (wide ? 91 : dated ? 61 : 53)));
   const name: Column = { title: 'MODEL', width: nameWidth };
   // Two titles, two headers and a blank line; notes wrap, so their height is an estimate on the safe side.
   const left = height - 5 - snapshot.notes.reduce((sum, note) => sum + Math.ceil((note.length + 2) / (width - 12)), 0);
-  const top = Math.max(1, Math.min(loaded.length, Math.floor(left / 2)));
+  const top = Math.max(1, Math.min(loadedRows.length, Math.floor(left / 2)));
+  const loaded = pick(loadedRows, 'loaded', top, selected);
   const room = Math.max(1, left - top);
   const running = new Set(snapshot.models.map((model) => model.name));
-  const shown = available?.slice(offset, offset + room) ?? [];
-  const part = available && shown.length < available.length ? `${offset + 1}-${offset + shown.length} of ${available.length}` : available?.length;
+  const available = pick(availableRows, 'available', room, selected - loadedRows.length);
+  const part = !snapshot.available ? undefined : available.items.length < available.count ? `${available.start + 1}-${available.start + available.items.length} of ${available.count}` : available.count;
+  const { storage } = snapshot.host ?? {};
+  const disk = storage ? `   disk ${gib(storage.models, 0)} GB used by models, ${gib(storage.free, 0)} GB free` : '';
   return (
     <Box flexDirection="column">
       <Text wrap="truncate">
-        <Text bold color={theme.accent}>{`Loaded models (${top < loaded.length ? `${top} of ` : ''}${loaded.length})`}</Text>
-        <Text dimColor>{`   Ollama ${snapshot.ollama.version ?? '--'}`}</Text>
+        <Text bold color={theme.accent}>{`Loaded models (${top < loaded.count ? `${top} of ` : ''}${loaded.count})`}</Text>
+        <Text dimColor>{`   Ollama ${snapshot.ollama.version ?? '--'}${disk}`}</Text>
       </Text>
       <Table
+        selected={loaded.selected}
         columns={[
           name, { title: 'PARAMS', width: 7, align: 'right' }, { title: 'QUANT', width: 8 },
           { title: 'SIZE GB', width: 7, align: 'right' }, { title: 'ON GPU', width: 6, align: 'right' }, { title: 'CTX', width: 5, align: 'right' }, { title: 'UNLOADS', width: 8, align: 'right' },
         ]}
-        rows={loaded.slice(0, top).map((model) => {
+        rows={loaded.items.map(({ model }) => {
           const left = model.expiresAt ? Date.parse(model.expiresAt) - now : null;
           return [
             model.name, model.params ?? '--', model.quant ?? '--', gib(model.size), percent(ratio(model.vram, model.size)), kilo(model.context),
@@ -288,14 +329,17 @@ export function Models({ snapshot, theme, width, height, filter, offset }: ViewP
       <Text> </Text>
       <Text bold color={theme.accent}>{`Available models${part === undefined ? '' : ` (${part})`}`}</Text>
       <Table
+        selected={available.selected}
         columns={[
           name, { title: 'PARAMS', width: 7, align: 'right' }, { title: 'QUANT', width: 8 },
-          { title: 'SIZE GB', width: 7, align: 'right' }, { title: 'MAX CTX', width: 7, align: 'right' }, { title: 'MODIFIED', width: 10 },
+          { title: 'SIZE GB', width: 7, align: 'right' }, { title: 'MAX CTX', width: 7, align: 'right' }, { title: 'FITS NOW', width: 8 },
+          ...(dated ? [{ title: 'MODIFIED', width: 10 }] : []),
           ...(wide ? [{ title: 'CAPABILITIES', width: 30 }] : []),
         ]}
-        rows={shown.map((model) => [
+        rows={available.items.map(({ model }) => [
           running.has(model.name) ? { text: model.name, color: theme.accent } : model.name,
-          model.params ?? '--', model.quant ?? '--', gib(model.size), kilo(model.maxContext), model.modifiedAt?.slice(0, 10) ?? '--',
+          model.params ?? '--', model.quant ?? '--', gib(model.size), kilo(model.maxContext), running.has(model.name) ? 'loaded' : fits(model.size, snapshot),
+          ...(dated ? [model.modifiedAt?.slice(0, 10) ?? '--'] : []),
           // Nearly every model has "completion"; what sets them apart is the rest.
           model.capabilities.filter((capability) => capability !== 'completion').join(', '),
         ])}
@@ -307,10 +351,14 @@ export function Models({ snapshot, theme, width, height, filter, offset }: ViewP
 
 const pair = (value: Num, limit: Num, digits = 0) => `${fixed(value, digits)}${limit === null ? '' : ` / ${fixed(limit, digits)}`}`;
 
-function GpuTable({ cards, width }: { cards: GpuCard[]; width: number }) {
+/** Five letters at most, for the column. */
+const SLOWED: Record<string, string> = { heat: 'heat', 'power limit': 'power', 'power supply': 'power', hardware: 'slow' };
+
+function GpuTable({ cards, width, theme, selected }: { cards: GpuCard[]; width: number; theme: Theme; selected: number }) {
   const wide = width >= 118;
   return (
     <Table
+      selected={selected}
       columns={[
         { title: 'GPU', width: wide ? 26 : 18 }, { title: 'LOAD', width: 5, align: 'right' }, { title: 'TEMP', width: 5, align: 'right' },
         { title: 'MEMORY GB', width: 13, align: 'right' }, { title: 'POWER W', width: 9, align: 'right' }, { title: 'CLOCK MHZ', width: 13, align: 'right' },
@@ -319,7 +367,7 @@ function GpuTable({ cards, width }: { cards: GpuCard[]; width: number }) {
       rows={cards.map((card) => [
         `${card.index} ${card.name.replace(/^NVIDIA /, '')}`, `${fixed(card.util)} %`, `${fixed(card.temp)}°C`,
         card.memTotal === null ? 'shared' : pair(card.memUsed === null ? null : card.memUsed / GIB, card.memTotal / GIB, 1),
-        pair(card.power, card.powerLimit), pair(card.clock, card.clockMax), card.pstate ?? '--',
+        pair(card.power, card.powerLimit), pair(card.clock, card.clockMax), card.throttle?.reasons.length ? { text: SLOWED[card.throttle.reasons[0]!] ?? 'slow', color: theme.warn } : card.pstate ?? '--',
         card.fan === null ? '--' : `${fixed(card.fan)} %`, card.bus ?? '--',
       ])}
       empty="No card reported by nvidia-smi"
@@ -349,11 +397,12 @@ function Detected({ devices, theme }: { devices: DetectedDevice[] | null; theme:
   });
 }
 
-function ProcessTable({ processes, width }: { processes: OllamaProcess[]; width: number }) {
+function ProcessTable({ processes, width, selected }: { processes: OllamaProcess[]; width: number; selected: number }) {
   const settings = width - 84;
   const wide = settings >= 24;
   return (
     <Table
+      selected={selected}
       columns={[
         { title: 'OLLAMA PROCESS', width: wide ? 30 : 24 }, { title: 'PID', width: 7, align: 'right' }, { title: 'CPU %', width: 6, align: 'right' },
         { title: 'RAM GB', width: 6, align: 'right' }, { title: 'GPU GB', width: 6, align: 'right' }, { title: 'THREADS', width: 7, align: 'right' },
@@ -368,12 +417,17 @@ function ProcessTable({ processes, width }: { processes: OllamaProcess[]; width:
   );
 }
 
-export function Hardware({ snapshot, theme, width, height, offset }: ViewProps) {
+export function Hardware({ snapshot, theme, width, height, selected }: ViewProps) {
   const { host, connections } = snapshot;
   if (!host) return <Text dimColor>Hardware is only visible through a monitor running beside Ollama.</Text>;
   const all = tiles(snapshot, theme).slice(1);
   const { gpus, detected = null, processes = [] } = host;
-  const driver = gpus?.find((card) => card.driver)?.driver;
+  const facts = [
+    `memory ${gib(host.mem.used)} / ${gib(host.mem.total, 0)} GB`, host.swap && `swap ${gib(host.swap.used)} GB`, host.storage && `disk ${gib(host.storage.free, 0)} GB free`,
+    host.loadAverage && `load ${host.loadAverage.map((value) => value.toFixed(1)).join(' ')}`, 'charts: last two minutes',
+  ].filter(Boolean).join('   ');
+  const clients = connections?.clients ?? [];
+  const onClients = clients.length > 0 && selected === (gpus?.length ?? 0) + processes.length;
   // The host line, both tables with their header, what Ollama detected, and the clients.
   const details = gpus ? 1 + Math.max(1, gpus.length) + Math.max(1, detected?.length ?? 0) + 1 + Math.max(1, processes.length) : 1;
   const left = height - 3 - details;
@@ -386,7 +440,7 @@ export function Hardware({ snapshot, theme, width, height, offset }: ViewProps) 
     <Box flexDirection="column">
       <Text wrap="truncate">
         <Text bold color={theme.accent}>{host.name}</Text>
-        <Text dimColor>{`   memory ${gib(host.mem.used)} / ${gib(host.mem.total, 0)} GB${driver ? `   NVIDIA driver ${driver}` : ''}   charts: last two minutes`}</Text>
+        <Text dimColor>{`   ${facts}`}</Text>
       </Text>
       {Array.from({ length: rows }, (_, row) => (
         <Box key={row} columnGap={1}>
@@ -395,49 +449,43 @@ export function Hardware({ snapshot, theme, width, height, offset }: ViewProps) 
       ))}
       {gpus ? (
         <>
-          <GpuTable cards={gpus} width={width} />
+          <GpuTable cards={gpus} width={width} theme={theme} selected={selected} />
           <Detected devices={detected} theme={theme} />
-          <Box marginTop={spare >= 1 ? 1 : 0}><ProcessTable processes={processes} width={width} /></Box>
+          <Box marginTop={spare >= 1 ? 1 : 0}><ProcessTable processes={processes} width={width} selected={selected - gpus.length} /></Box>
         </>
       ) : (
         <Text dimColor>GPU details and processes need a newer monitor server on that machine.</Text>
       )}
       <Box flexDirection="column" marginTop={spare >= 2 ? 1 : 0}>
         <Text bold color={theme.accent}>Connected clients</Text>
-        <Text wrap="truncate">
-          {connections?.clients.length ? connections.clients.slice(offset).map((client) => `${client.address} x${client.count}`).join('   ') : 'none'}
+        <Text wrap="truncate" inverse={onClients}>
+          {clients.length ? clients.map((client) => `${client.address} x${client.count}`).join('   ') : 'none'}
         </Text>
       </Box>
     </Box>
   );
 }
 
-export function Logs({ snapshot, theme, height, filter, offset }: ViewProps) {
-  const logs = snapshot.logs.filter((line) => matches(filter, line.text));
-  const end = Math.max(0, logs.length - offset);
-  const shown = logs.slice(Math.max(0, end - height + 1), end);
+export function Logs({ snapshot, theme, height, filter, selected, problemsOnly }: ViewProps) {
+  const logs = pick(sectionsOf(5, snapshot, filter, problemsOnly)[0]!, 'log', Math.max(1, height - 1), selected);
   return (
     <Box flexDirection="column">
-      <Text bold color={theme.accent}>{`Ollama log (${logs.length})`}</Text>
-      {!shown.length && <Text dimColor>{snapshot.mode === 'full' ? 'Nothing to show' : 'Not visible over the Ollama API'}</Text>}
-      {shown.map((line, index) => (
-        <Text key={index} wrap="truncate" color={/level=ERROR/.test(line.text) ? theme.error : /level=WARN/.test(line.text) ? theme.warn : undefined}>
+      <Text wrap="truncate">
+        <Text bold color={theme.accent}>{problemsOnly ? `Warnings and errors (${logs.count})` : `Ollama log (${logs.count})`}</Text>
+        <Text dimColor>{problemsOnly ? '   e  whole log' : '   e  warnings and errors only'}</Text>
+      </Text>
+      {!logs.count && <Text dimColor>{snapshot.mode === 'full' ? 'Nothing to show' : 'Not visible over the Ollama API'}</Text>}
+      {logs.items.map((line, index) => (
+        <Text
+          key={line.key} wrap="truncate" inverse={index === logs.selected}
+          color={/level=ERROR/.test(line.text) ? theme.error : /level=WARN/.test(line.text) ? theme.warn : undefined}
+        >
           <Text dimColor>{`${clock(line.at)}  `}</Text>
-          {line.text}
+          {line.count > 1 ? `x${line.count}  ` : ''}
+          {/* The time is there already, and what matters comes late in these lines. */}
+          {line.text.replace(/^time=\S+ /, '')}
         </Text>
-      ))}
+      )).reverse()}
     </Box>
   );
-}
-
-/** How far a view can scroll. */
-export function rowCount(view: number, snapshot: Snapshot, filter: string): number {
-  switch (view) {
-    case 0: return snapshot.requests.filter(byRequest(filter)).length;
-    case 1: return snapshot.slots?.length ?? 0;
-    case 2: return Math.max(snapshot.requests.filter(byRequest(filter)).length, snapshot.http.filter(byHttp(filter)).length);
-    case 3: return snapshot.available?.filter(byName(filter)).length ?? 0;
-    case 4: return snapshot.connections?.clients.length ?? 0;
-    default: return snapshot.logs.filter((line) => matches(filter, line.text)).length;
-  }
 }

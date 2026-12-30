@@ -1,5 +1,5 @@
 import { fetchJson } from '../http.js';
-import type { AvailableModel, Model } from '../types.js';
+import type { AvailableModel, Model, ModelDetail, Num } from '../types.js';
 
 interface PsModel {
   name: string;
@@ -97,5 +97,71 @@ export class BlobNames {
       if (blob) names.set(blob, name);
     }
     return names;
+  }
+}
+
+interface ShowModel {
+  details?: { family?: string; format?: string; parameter_size?: string; quantization_level?: string; parent_model?: string };
+  model_info?: Record<string, unknown>;
+  parameters?: string;
+  thinking?: { values?: unknown[]; default?: unknown };
+  capabilities?: string[];
+  license?: string;
+  requires?: string;
+  system?: string;
+  serving_context_length?: number;
+}
+
+export function parseShow(name: string, shown: ShowModel): ModelDetail {
+  const info = shown.model_info ?? {};
+  const text = (value: unknown) => (typeof value === 'string' && value ? value.slice(0, 200) : null);
+  const architecture = text(info['general.architecture']);
+  const number = (key: string): Num => {
+    const value = info[key];
+    return typeof value === 'number' ? value : null;
+  };
+  const own = (key: string) => number(`${architecture}.${key}`);
+  const { values, default: preset } = shown.thinking ?? {};
+  const level = (value: unknown) => (value === true ? 'on' : value === false ? 'off' : String(value));
+  return {
+    name,
+    architecture,
+    family: text(shown.details?.family),
+    format: text(shown.details?.format),
+    params: text(shown.details?.parameter_size),
+    quant: text(shown.details?.quantization_level),
+    parent: text(shown.details?.parent_model),
+    layers: own('block_count'),
+    experts: own('expert_count') || null,
+    expertsUsed: own('expert_used_count') || null,
+    embedding: own('embedding_length'),
+    vocabulary: own('vocab_size'),
+    maxContext: own('context_length'),
+    servingContext: shown.serving_context_length ?? null,
+    parameters: (shown.parameters ?? '').split('\n').map((line) => line.trim().replace(/\s+/g, ' ').slice(0, 200)).filter(Boolean).slice(0, 50),
+    thinking: Array.isArray(values) ? values.slice(0, 20).map(level) : [],
+    thinkingDefault: preset === undefined || preset === null ? null : level(preset),
+    capabilities: shown.capabilities ?? [],
+    license: text(info['general.license.name']) ?? text(info['general.license']) ?? text(shown.license?.split('\n').find((line) => line.trim())?.trim()),
+    requires: text(shown.requires),
+    systemPrompt: shown.system?.length ?? 0,
+  };
+}
+
+/** Asked for only when someone opens a model, and then kept until models change. */
+export class ModelDetails {
+  private known = new Map<string, { at: number; detail: ModelDetail }>();
+
+  constructor(private url: string, private keepMs = 600_000) {}
+
+  async read(name: string, changedAt = 0): Promise<ModelDetail> {
+    const entry = this.known.get(name);
+    const now = Date.now();
+    if (entry && now - entry.at < this.keepMs && changedAt <= entry.at) return entry.detail;
+    const detail = parseShow(name, await fetchJson<ShowModel>(`${this.url}/api/show`, { method: 'POST', body: { model: name }, timeoutMs: 10_000 }));
+    this.known.delete(name);
+    this.known.set(name, { at: now, detail });
+    if (this.known.size > 200) this.known.delete(this.known.keys().next().value!);
+    return detail;
   }
 }

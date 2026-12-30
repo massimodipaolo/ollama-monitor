@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { inUnit, parseDevice } from '../src/collect/devices.js';
-import { GpuMemory, parseConnections, parseGpu, summarize } from '../src/collect/host.js';
+import { inUnit, parseConfig, parseDevice } from '../src/collect/devices.js';
+import { parseShow } from '../src/collect/ollama.js';
+import { parseService } from '../src/collect/service.js';
+import { findAlerts, summarizeToday } from '../src/collect/today.js';
+import { sample } from './sample.js';
+import { GpuMemory, parseConnections, parseGpu, parseThrottle, summarize } from '../src/collect/host.js';
 import { parseProcess, parseStat, ProcessReader } from '../src/collect/processes.js';
-import { parseRunner, SlotRates, toSlot } from '../src/collect/runners.js';
+import { parseRunner, samplingSettings, SlotRates, toSlot } from '../src/collect/runners.js';
 
 const blob = `sha256-${'9'.repeat(64)}`;
 const runner = { pid: 7, port: 38621, blob };
@@ -87,7 +91,7 @@ describe('Ollama processes', () => {
     expect(parseProcess(1, ['/usr/local/bin/ollama', 'serve', ''])).toMatchObject({ kind: 'server', settings: null });
     expect(parseProcess(1, ['ollama', 'run', 'm', 'a private prompt'])).toBeNull();
     const argv = ['/usr/lib/ollama/llama-server', '--model', `/m/blobs/${blob}`, '--port', '38621', '--api-key', 'secret', '-c', '524288', '-np', '4', '--cache-type-k', 'q8_0'];
-    expect(parseProcess(7, argv)).toEqual({ pid: 7, kind: 'runner', runner, settings: 'ctx 512K, parallel 4, kv q8_0' });
+    expect(parseProcess(7, argv)).toEqual({ pid: 7, kind: 'runner', runner, settings: 'ctx 512K, parallel 4, kv q8_0', modelsDir: '/m' });
   });
 
   it('reads CPU time past a program name with spaces and brackets', () => {
@@ -115,5 +119,72 @@ describe('devices Ollama detected', () => {
   it("tells the unit's server from one in a container", () => {
     expect(inUnit('0::/system.slice/ollama.service\n', 'ollama')).toBe(true);
     expect(inUnit('0::/system.slice/docker-0a1b.scope\n', 'ollama.service')).toBe(false);
+  });
+});
+
+describe('settings and slowdowns', () => {
+  it('shows chosen server settings and never a proxy', () => {
+    const line = 'time=x level=INFO msg="server config" env="map[HTTPS_PROXY:http://me:pw@proxy:3128 OLLAMA_HOST:http://0.0.0.0:11434 OLLAMA_KEEP_ALIVE:1h0m0s OLLAMA_KV_CACHE_TYPE: OLLAMA_MODELS:/m OLLAMA_ORIGINS:[* http://localhost] OLLAMA_NUM_PARALLEL:4]"';
+    const parsed = parseConfig(line)!;
+    expect(parsed).toEqual({ modelsDir: '/m', config: { OLLAMA_HOST: 'http://0.0.0.0:11434', OLLAMA_KEEP_ALIVE: '1h0m0s', OLLAMA_NUM_PARALLEL: '4', OLLAMA_ORIGINS: '* (any website)' } });
+    expect(parseConfig('level=INFO msg="other"')).toBeNull();
+  });
+
+  it('publishes only known sampling settings, without float noise', () => {
+    expect(samplingSettings({ temperature: 0.800000011920929, min_p: 0.004999999888, seed: 4294967295, stream: true, grammar: 'secret text', generation_prompt: 'x' })).toEqual({
+      temperature: '0.8', min_p: '0.005', seed: 'random', stream: 'yes',
+    });
+    expect(samplingSettings(undefined)).toBeNull();
+  });
+
+  it('reads why a card is slowed down; being idle is no reason', () => {
+    expect(parseThrottle('0, 0x0000000000000001, 593433655, 0, 0')).toEqual({ index: 0, throttle: { reasons: [], powerMs: 593433.655, heatMs: 0 } });
+    expect(parseThrottle('1, 0x000000000000004C, 0, 1000, 2000')).toEqual({ index: 1, throttle: { reasons: ['power limit', 'heat'], powerMs: 0, heatMs: 3 } });
+    expect(parseThrottle('Field "clocks_event_reasons.active" is not a valid field to query.')).toBeNull();
+  });
+
+  it('reads the unit, where an unset limit is not a number', () => {
+    expect(parseService('NRestarts=2\nMemoryPeak=1024\n')).toEqual({ restarts: 2, peakMemory: 1024 });
+    expect(parseService('NRestarts=0\nMemoryPeak=18446744073709551615\n')).toEqual({ restarts: 0, peakMemory: null });
+  });
+});
+
+describe('today and alerts', () => {
+  it('counts requests since midnight, by model, with the speed weighted by time', () => {
+    const request = (at: number, model: string | null, output: number, writingMs: number | null, status: 'done' | 'stopped' = 'done') =>
+      ({ ...sample.requests[0]!, at, model, status, prompt: 10, output, writingMs });
+    const today = summarizeToday([request(5, 'a', 999, 1), request(10, 'a', 100, 1000), request(11, 'a', 300, 9000, 'stopped'), request(12, null, 50, null)], 10);
+    expect(today).toMatchObject({ requests: 3, stopped: 1, prompt: 30, output: 450, tps: 40 });
+    expect(today.models.map(({ model, requests, tps }) => [model, requests, tps])).toEqual([['a', 2, 40], [null, 1, null]]);
+  });
+
+  it('stays quiet when all is well, and at the power limit', () => {
+    const host = structuredClone(sample.host!);
+    expect(findAlerts(host, sample.models)).toEqual([]);
+    host.gpus![0]!.throttle!.reasons = ['power limit'];
+    expect(findAlerts(host, sample.models)).toEqual([]);
+  });
+
+  it('names heat, a model partly on the CPU, swap, a full disk and a restart', () => {
+    const host = structuredClone(sample.host!);
+    host.gpus![0]!.throttle!.reasons = ['heat'];
+    host.swap!.used = 3 * 1024 ** 3;
+    host.storage!.free = 10 * 1024 ** 3;
+    host.service!.restarts = 1;
+    host.processes![0]!.uptimeMs = 120_000;
+    expect(findAlerts(host, [{ ...sample.models[0]!, size: 100, vram: 62 }])).toEqual([
+      'GPU 0 slowed down: heat', 'mistral-5-nano:latest is only 62% on the GPU', 'swap in use: 3.0 GB', 'disk nearly full: 10 GB free', 'Ollama was restarted by systemd 2 min ago',
+    ]);
+  });
+});
+
+describe('model details', () => {
+  it('keeps the facts, and only the length of the system prompt', () => {
+    const detail = parseShow('m', {
+      details: { family: 'llama', format: 'gguf' }, system: 'You are secret.', parameters: 'temperature                    1\nstop    "<|end|>"', requires: '0.40.25', license: '\n# Some License\ntext',
+      model_info: { 'general.architecture': 'llama', 'llama.block_count': 41, 'llama.expert_count': 0, 'llama.context_length': 4096 }, thinking: { values: ['low', true], default: 'low' },
+    });
+    expect(detail).toMatchObject({ layers: 41, experts: null, maxContext: 4096, parameters: ['temperature 1', 'stop "<|end|>"'], thinking: ['low', 'on'], license: '# Some License', systemPrompt: 15 });
+    expect(JSON.stringify(detail)).not.toContain('secret');
   });
 });

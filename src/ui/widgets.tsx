@@ -64,7 +64,7 @@ export interface Column {
 
 export type Cell = string | { text: string; color: string };
 
-export function Table({ columns, rows, empty }: { columns: Column[]; rows: Cell[][]; empty: string }) {
+export function Table({ columns, rows, empty, selected = -1 }: { columns: Column[]; rows: Cell[][]; empty: string; selected?: number }) {
   return (
     <Box flexDirection="column">
       <Text dimColor wrap="truncate">
@@ -72,7 +72,7 @@ export function Table({ columns, rows, empty }: { columns: Column[]; rows: Cell[
       </Text>
       {rows.length === 0 && <Text dimColor>{empty}</Text>}
       {rows.map((row, index) => (
-        <Text key={index} wrap="truncate">
+        <Text key={index} wrap="truncate" inverse={index === selected}>
           {columns.map((column, i) => {
             const cell = row[i] ?? '';
             const text = fit(typeof cell === 'string' ? cell : cell.text, column.width, column.align) + (i < columns.length - 1 ? '  ' : '');

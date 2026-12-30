@@ -10,7 +10,11 @@ export interface FoundProcess {
   kind: OllamaProcess['kind'];
   runner: Runner | null;
   settings: string | null;
+  modelsDir?: string | null;
 }
+
+/** Where the weights of a runner come from: the models directory, as the server set it. */
+export const modelsDirOf = (argv: string[]) => /^(\/.+)\/blobs\/sha256-/.exec(argv[argv.indexOf('--model') + 1] ?? '')?.[1] ?? null;
 
 /** Only these flags are published: the rest of a command line is nobody else's business. */
 export function runnerSettings(argv: string[]): string | null {
@@ -38,7 +42,7 @@ export function runnerSettings(argv: string[]): string | null {
 
 export function parseProcess(pid: number, argv: string[]): FoundProcess | null {
   const runner = parseRunner(pid, argv);
-  if (runner) return { pid, kind: 'runner', runner, settings: runnerSettings(argv) };
+  if (runner) return { pid, kind: 'runner', runner, settings: runnerSettings(argv), modelsDir: modelsDirOf(argv) };
   if (!/(^|\/)ollama$/.test(argv[0] ?? '')) return null;
   if (argv[1] === 'serve') return { pid, kind: 'server', runner: null, settings: null };
   return argv[1] === 'runner' ? { pid, kind: 'runner', runner: null, settings: runnerSettings(argv) } : null;

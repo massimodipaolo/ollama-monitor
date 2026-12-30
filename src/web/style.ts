@@ -60,6 +60,19 @@ th { position: sticky; top: 0; background: var(--surface); color: var(--ink-2); 
 #logs .error { border-color: var(--critical); }
 #slots, #requests { max-height: 380px; }
 #filter { width: 100%; }
+#notes .badge { white-space: normal; display: flex; }
+h2 .muted { font-weight: 400; }
+#by-model:not(:empty) { margin-bottom: 8px; }
+[data-key] { cursor: pointer; }
+tr[data-key]:hover td, .slot[data-key]:hover { background: var(--page); }
+tr[data-key]:focus-visible { outline-offset: -2px; }
+dialog { width: min(640px, calc(100vw - 24px)); max-height: 85vh; overflow: auto; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+dialog::backdrop { background: rgb(0 0 0 / 0.4); }
+dialog h2 { font-size: 16px; overflow-wrap: anywhere; min-width: 0; }
+dialog h3 { font-size: 13px; margin: 16px 0 4px; }
+dl { display: grid; grid-template-columns: minmax(90px, 150px) minmax(0, 1fr); gap: 4px 12px; margin: 0; }
+dt { color: var(--ink-2); }
+dd { margin: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 #detected { margin-top: 10px; overflow-wrap: anywhere; }
 @media (max-width: 700px) { .value { font-size: 17px; } #where { order: 1; flex-basis: 100%; } h1 { flex: 1; } }
 #login { max-width: 400px; margin: 12vh auto 0; }

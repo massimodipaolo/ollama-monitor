@@ -27,7 +27,7 @@ export interface RawSlot {
   n_prompt_tokens?: number;
   n_prompt_tokens_processed?: number;
   n_prompt_tokens_cache?: number;
-  params?: { n_predict?: number };
+  params?: Record<string, unknown> & { n_predict?: number };
   next_token?: { n_decoded?: number }[];
 }
 
@@ -57,6 +57,23 @@ export class SlotRates {
   }
 }
 
+const SETTINGS = [
+  'temperature', 'top_p', 'top_k', 'min_p', 'typical_p', 'seed', 'repeat_penalty', 'repeat_last_n', 'presence_penalty', 'frequency_penalty', 'mirostat', 'stream',
+  'n_keep', 'reasoning_format',
+];
+
+/** Chosen by name: a runner may add fields that hold text of the request, such as a grammar. */
+export function samplingSettings(params: Record<string, unknown> | undefined): Record<string, string> | null {
+  if (!params) return null;
+  const entries = SETTINGS.flatMap((name): [string, string][] => {
+    const value = params[name];
+    if (name === 'seed' && value === 0xffffffff) return [[name, 'random']];
+    if (typeof value === 'number') return [[name, String(Number(value.toFixed(4)))]]; // they are 32-bit floats: 0.004999999888
+    return typeof value === 'boolean' ? [[name, value ? 'yes' : 'no']] : typeof value === 'string' && value ? [[name, value.slice(0, 40)]] : [];
+  });
+  return entries.length ? Object.fromEntries(entries) : null;
+}
+
 export function toSlot(raw: RawSlot, runner: Runner, model: string | null, rates: SlotRates, at: number): Slot {
   const key = `${runner.pid}:${raw.id}`;
   const base = { key, id: raw.id, model, contextMax: raw.n_ctx ?? null };
@@ -81,6 +98,7 @@ export function toSlot(raw: RawSlot, runner: Runner, model: string | null, rates
     reused,
     output,
     maxOutput: limit !== undefined && limit > 0 ? limit : null,
+    settings: samplingSettings(raw.params),
     tps: rates.add(key, raw.id_task ?? -1, state, state === 'reading' ? read : output, at),
   };
 }
