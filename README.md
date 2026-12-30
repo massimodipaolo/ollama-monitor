@@ -1,7 +1,15 @@
+<img src="assets/logo.svg" width="96" height="96" alt="">
+
 # ollama-monitor
 
 Live, read-only terminal monitor for [Ollama](https://ollama.com): slots, token speed, requests, connections and hardware.
 Built with React and [Ink](https://github.com/vadimdemedes/ink). The layout follows [Strata](https://github.com/Niko1221/Strata)'s terminal monitor.
+
+![The Overview: speed, GPU, memory and connections with their last two minutes, the context of each slot and the recent requests](assets/screen-overview.svg)
+
+<sub>Screenshots use sample data.</sub>
+
+> Unofficial project, not affiliated with or endorsed by Ollama.
 
 ## Use
 
@@ -16,6 +24,8 @@ node dist/cli.js --json                   # one reading, for scripts
 
 `node dist/cli.js --help` lists the options. Views: `1`-`6`. Keys: `/` filter, `Space` freeze, `t` theme, `?` help, `q` quit.
 
+Three themes: `ollama` (default), `violet`, and `light` for terminals with a light background. `--theme light` starts with that one.
+
 `↑` `↓` select a row, `n` goes to the next table, `Enter` opens the row and `Esc` goes back:
 
 | View | What opens |
@@ -25,6 +35,28 @@ node dist/cli.js --json                   # one reading, for scripts
 | Models | architecture, layers, experts, default parameters, thinking levels, license; for a loaded one also its memory and layers on the GPU |
 | Hardware | the GPU with the time it was slowed down, the server with its settings, a runner, all clients |
 | Logs | the whole line. `e` shows warnings and errors only, each once with its count |
+
+## Views
+
+**Slots**: what each one is working on, how full its context is and how much it can still write.
+
+![The Slots view: six slots of two models, three writing, one reading its prompt and two idle](assets/screen-slots.svg)
+
+**Requests**: the finished generations with their speed and time, and the HTTP calls.
+
+![The Requests view: totals of today by model, the finished generations and the HTTP calls](assets/screen-requests.svg)
+
+**Models**: the loaded ones, and those on the disk with whether they fit in the memory that is free now.
+
+![The Models view: two loaded models, and eleven available ones](assets/screen-models.svg)
+
+**Hardware**: the graphics cards, what Ollama detected, its processes and who is connected.
+
+![The Hardware view: charts of the last two minutes, two graphics cards, the Ollama processes and the connected clients](assets/screen-hardware.svg)
+
+**Logs**: Ollama's operational log, without the noise.
+
+![The Logs view: the latest log lines, with a warning highlighted](assets/screen-logs.svg)
 
 ## What each connection can see
 
@@ -112,7 +144,14 @@ If a firewall is on, open the port for your network only, for example `sudo ufw 
 ## Develop
 
 ```bash
-pnpm dev          # run from source
+pnpm dev            # run from source
 pnpm test
+pnpm test:coverage  # with V8 coverage: summary here, details in coverage/index.html, LCOV in coverage/lcov.info
 pnpm typecheck
+pnpm screenshots    # redraw the images of this README, logo included
 ```
+
+The tests never touch the Ollama of the machine they run on: `test/machine.ts` makes one up, with its own `/proc`, commands and HTTP servers.
+
+The screenshots are drawn by `scripts/screenshots.tsx` from the made-up data in `scripts/sample-data.ts`, without contacting Ollama.
+A pre-commit hook, turned on by `pnpm install`, redraws them when a commit changes `src/` or `scripts/`; `git commit --no-verify` skips it.

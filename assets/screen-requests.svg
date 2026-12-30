@@ -1,0 +1,226 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1136.8 732" width="1136.8" height="732" role="img" aria-label="ollama-monitor, Requests view with sample data" font-family="ui-monospace,'Cascadia Mono',Menlo,Consolas,'DejaVu Sans Mono',monospace" font-size="14">
+<rect width="1136.8" height="732" rx="10" fill="#0C0C0C"/>
+<path fill="#1F1F1F" d="M0 34V10a10 10 0 0 1 10-10H1126.8a10 10 0 0 1 10 10V34z"/>
+<circle cx="20" cy="17" r="6" fill="#FF5F57"/><circle cx="40" cy="17" r="6" fill="#FEBC2E"/><circle cx="60" cy="17" r="6" fill="#28C840"/>
+<text x="568.4" y="22" text-anchor="middle" font-size="12.5" fill="#CCCCCC" opacity=".7">ollama-monitor</text>
+<path fill="rgb(228,228,231)" d="M14 42h185v20H14z"/>
+<text x="22.4" y="56.5" fill="rgb(12,12,12)" font-weight="700" textLength="168" lengthAdjust="spacingAndGlyphs">^•&gt;•^ OLLAMA MONITOR</text>
+<text x="215.6" y="56.5" fill="#CCCCCC" font-weight="700" textLength="235.2" lengthAdjust="spacingAndGlyphs">local http://127.0.0.1:11434</text>
+<text x="476" y="56.5" fill="#CCCCCC" font-weight="700" textLength="235.2" lengthAdjust="spacingAndGlyphs">gpt-oss:20b, qwen3-coder:30b</text>
+<text x="946.4" y="56.5" fill="rgb(52,211,153)" textLength="100.8" lengthAdjust="spacingAndGlyphs">● Generating</text>
+<text x="1072.4" y="56.5" fill="rgb(52,211,153)" font-weight="700" textLength="50.4" lengthAdjust="spacingAndGlyphs">[LIVE]</text>
+<text x="14" y="76.5" fill="#CCCCCC" textLength="84" lengthAdjust="spacingAndGlyphs">1 Overview</text>
+<text x="114.8" y="76.5" fill="#CCCCCC" textLength="58.8" lengthAdjust="spacingAndGlyphs">2 Slots</text>
+<text x="190.4" y="76.5" fill="#CCCCCC" font-weight="700" textLength="100.8" lengthAdjust="spacingAndGlyphs">[3 Requests]</text>
+<text x="308" y="76.5" fill="#CCCCCC" textLength="67.2" lengthAdjust="spacingAndGlyphs">4 Models</text>
+<text x="392" y="76.5" fill="#CCCCCC" textLength="84" lengthAdjust="spacingAndGlyphs">5 Hardware</text>
+<text x="492.8" y="76.5" fill="#CCCCCC" textLength="50.4" lengthAdjust="spacingAndGlyphs">6 Logs</text>
+<path fill="none" stroke="#CCCCCC" opacity=".6" d="M14 82m0 10h1108.8"/>
+<text x="14" y="116.5" fill="#CCCCCC" font-weight="700" textLength="218.4" lengthAdjust="spacingAndGlyphs">Finished generations (100)</text>
+<text x="14" y="136.5" fill="#CCCCCC" opacity=".6" textLength="42" lengthAdjust="spacingAndGlyphs">today</text>
+<text x="72.8" y="136.5" fill="#CCCCCC" textLength="92.4" lengthAdjust="spacingAndGlyphs">gpt-oss:20b</text>
+<text x="190.4" y="136.5" fill="#CCCCCC" textLength="210" lengthAdjust="spacingAndGlyphs">234 requests, 10% stopped</text>
+<text x="425.6" y="136.5" fill="#CCCCCC" textLength="201.6" lengthAdjust="spacingAndGlyphs">4.9M tokens in, 304K out</text>
+<text x="652.4" y="136.5" fill="#CCCCCC" textLength="84" lengthAdjust="spacingAndGlyphs">78.4 tok/s</text>
+<text x="14" y="156.5" fill="#CCCCCC" opacity=".6" textLength="42" lengthAdjust="spacingAndGlyphs">today</text>
+<text x="72.8" y="156.5" fill="#CCCCCC" textLength="126" lengthAdjust="spacingAndGlyphs">qwen3-coder:30b</text>
+<text x="224" y="156.5" fill="#CCCCCC" textLength="193.2" lengthAdjust="spacingAndGlyphs">99 requests, 7% stopped</text>
+<text x="442.4" y="156.5" fill="#CCCCCC" textLength="201.6" lengthAdjust="spacingAndGlyphs">1.4M tokens in, 126K out</text>
+<text x="669.2" y="156.5" fill="#CCCCCC" textLength="84" lengthAdjust="spacingAndGlyphs">62.6 tok/s</text>
+<text x="14" y="176.5" fill="#CCCCCC" opacity=".6" textLength="33.6" lengthAdjust="spacingAndGlyphs">TIME</text>
+<text x="98" y="176.5" fill="#CCCCCC" opacity=".6" textLength="50.4" lengthAdjust="spacingAndGlyphs">STATUS</text>
+<text x="182" y="176.5" fill="#CCCCCC" opacity=".6" textLength="50.4" lengthAdjust="spacingAndGlyphs">PROMPT</text>
+<text x="257.6" y="176.5" fill="#CCCCCC" opacity=".6" textLength="50.4" lengthAdjust="spacingAndGlyphs">REUSED</text>
+<text x="333.2" y="176.5" fill="#CCCCCC" opacity=".6" textLength="50.4" lengthAdjust="spacingAndGlyphs">OUTPUT</text>
+<text x="408.8" y="176.5" fill="#CCCCCC" opacity=".6" textLength="42" lengthAdjust="spacingAndGlyphs">TOK/S</text>
+<text x="467.6" y="176.5" fill="#CCCCCC" opacity=".6" textLength="58.8" lengthAdjust="spacingAndGlyphs">READING</text>
+<text x="543.2" y="176.5" fill="#CCCCCC" opacity=".6" textLength="58.8" lengthAdjust="spacingAndGlyphs">WRITING</text>
+<text x="644" y="176.5" fill="#CCCCCC" opacity=".6" textLength="33.6" lengthAdjust="spacingAndGlyphs">TOOK</text>
+<text x="694.4" y="176.5" fill="#CCCCCC" opacity=".6" textLength="42" lengthAdjust="spacingAndGlyphs">MODEL</text>
+<path fill="#CCCCCC" d="M14 182h84.2v20H14z"/>
+<text x="14" y="196.5" fill="#0C0C0C" textLength="67.2" lengthAdjust="spacingAndGlyphs">14:32:03</text>
+<path fill="rgb(52,211,153)" d="M98 182h75.8v20H98z"/>
+<text x="98" y="196.5" fill="#0C0C0C" textLength="33.6" lengthAdjust="spacingAndGlyphs">Done</text>
+<path fill="#CCCCCC" d="M173.6 182h756.2v20H173.6z"/>
+<text x="190.4" y="196.5" fill="#0C0C0C" textLength="42" lengthAdjust="spacingAndGlyphs">9,509</text>
+<text x="266" y="196.5" fill="#0C0C0C" textLength="42" lengthAdjust="spacingAndGlyphs">2,064</text>
+<text x="341.6" y="196.5" fill="#0C0C0C" textLength="42" lengthAdjust="spacingAndGlyphs">2,044</text>
+<text x="417.2" y="196.5" fill="#0C0C0C" textLength="33.6" lengthAdjust="spacingAndGlyphs">74.5</text>
+<text x="492.8" y="196.5" fill="#0C0C0C" textLength="33.6" lengthAdjust="spacingAndGlyphs">2.4s</text>
+<text x="560" y="196.5" fill="#0C0C0C" textLength="42" lengthAdjust="spacingAndGlyphs">27.4s</text>
+<text x="635.6" y="196.5" fill="#0C0C0C" textLength="42" lengthAdjust="spacingAndGlyphs">29.9s</text>
+<text x="694.4" y="196.5" fill="#0C0C0C" textLength="92.4" lengthAdjust="spacingAndGlyphs">gpt-oss:20b</text>
+<text x="14" y="216.5" fill="#CCCCCC" textLength="67.2" lengthAdjust="spacingAndGlyphs">14:31:44</text>
+<text x="98" y="216.5" fill="rgb(52,211,153)" textLength="33.6" lengthAdjust="spacingAndGlyphs">Done</text>
+<text x="182" y="216.5" fill="#CCCCCC" textLength="50.4" lengthAdjust="spacingAndGlyphs">24,820</text>
+<text x="266" y="216.5" fill="#CCCCCC" textLength="42" lengthAdjust="spacingAndGlyphs">3,047</text>
+<text x="341.6" y="216.5" fill="#CCCCCC" textLength="42" lengthAdjust="spacingAndGlyphs">2,515</text>
+<text x="417.2" y="216.5" fill="#CCCCCC" textLength="33.6" lengthAdjust="spacingAndGlyphs">68.2</text>
+<text x="492.8" y="216.5" fill="#CCCCCC" textLength="33.6" lengthAdjust="spacingAndGlyphs">6.8s</text>
+<text x="560" y="216.5" fill="#CCCCCC" textLength="42" lengthAdjust="spacingAndGlyphs">36.9s</text>
+<text x="635.6" y="216.5" fill="#CCCCCC" textLength="42" lengthAdjust="spacingAndGlyphs">43.7s</text>
+<text x="694.4" y="216.5" fill="#CCCCCC" textLength="92.4" lengthAdjust="spacingAndGlyphs">gpt-oss:20b</text>
+<text x="14" y="236.5" fill="#CCCCCC" textLength="67.2" lengthAdjust="spacingAndGlyphs">14:29:59</text>
+<text x="98" y="236.5" fill="rgb(245,197,107)" textLength="58.8" lengthAdjust="spacingAndGlyphs">Stopped</text>
+<text x="182" y="236.5" fill="#CCCCCC" textLength="50.4" lengthAdjust="spacingAndGlyphs">15,199</text>
+<text x="282.8" y="236.5" fill="#CCCCCC" textLength="25.2" lengthAdjust="spacingAndGlyphs">795</text>
+<text x="358.4" y="236.5" fill="#CCCCCC" textLength="25.2" lengthAdjust="spacingAndGlyphs">552</text>
+<text x="417.2" y="236.5" fill="#CCCCCC" textLength="33.6" lengthAdjust="spacingAndGlyphs">89.5</text>
+<text x="492.8" y="236.5" fill="#CCCCCC" textLength="33.6" lengthAdjust="spacingAndGlyphs">5.3s</text>
+<text x="568.4" y="236.5" fill="#CCCCCC" textLength="33.6" lengthAdjust="spacingAndGlyphs">6.2s</text>
+<text x="635.6" y="236.5" fill="#CCCCCC" textLength="42" lengthAdjust="spacingAndGlyphs">11.5s</text>
+<text x="694.4" y="236.5" fill="#CCCCCC" textLength="92.4" lengthAdjust="spacingAndGlyphs">gpt-oss:20b</text>
+<text x="14" y="256.5" fill="#CCCCCC" textLength="67.2" lengthAdjust="spacingAndGlyphs">14:29:31</text>
+<text x="98" y="256.5" fill="rgb(52,211,153)" textLength="33.6" lengthAdjust="spacingAndGlyphs">Done</text>
+<text x="190.4" y="256.5" fill="#CCCCCC" textLength="42" lengthAdjust="spacingAndGlyphs">1,961</text>
+<text x="282.8" y="256.5" fill="#CCCCCC" textLength="25.2" lengthAdjust="spacingAndGlyphs">347</text>
+<text x="341.6" y="256.5" fill="#CCCCCC" textLength="42" lengthAdjust="spacingAndGlyphs">2,388</text>
+<text x="417.2" y="256.5" fill="#CCCCCC" textLength="33.6" lengthAdjust="spacingAndGlyphs">77.6</text>
+<text x="492.8" y="256.5" fill="#CCCCCC" textLength="33.6" lengthAdjust="spacingAndGlyphs">0.6s</text>
+<text x="560" y="256.5" fill="#CCCCCC" textLength="42" lengthAdjust="spacingAndGlyphs">30.8s</text>
+<text x="635.6" y="256.5" fill="#CCCCCC" textLength="42" lengthAdjust="spacingAndGlyphs">31.4s</text>
+<text x="694.4" y="256.5" fill="#CCCCCC" textLength="92.4" lengthAdjust="spacingAndGlyphs">gpt-oss:20b</text>
+<text x="14" y="276.5" fill="#CCCCCC" textLength="67.2" lengthAdjust="spacingAndGlyphs">14:28:46</text>
+<text x="98" y="276.5" fill="rgb(245,197,107)" textLength="58.8" lengthAdjust="spacingAndGlyphs">Stopped</text>
+<text x="190.4" y="276.5" fill="#CCCCCC" textLength="42" lengthAdjust="spacingAndGlyphs">8,100</text>
+<text x="266" y="276.5" fill="#CCCCCC" textLength="42" lengthAdjust="spacingAndGlyphs">1,450</text>
+<text x="358.4" y="276.5" fill="#CCCCCC" textLength="25.2" lengthAdjust="spacingAndGlyphs">176</text>
+<text x="417.2" y="276.5" fill="#CCCCCC" textLength="33.6" lengthAdjust="spacingAndGlyphs">89.0</text>
+<text x="492.8" y="276.5" fill="#CCCCCC" textLength="33.6" lengthAdjust="spacingAndGlyphs">2.3s</text>
+<text x="568.4" y="276.5" fill="#CCCCCC" textLength="33.6" lengthAdjust="spacingAndGlyphs">2.0s</text>
+<text x="644" y="276.5" fill="#CCCCCC" textLength="33.6" lengthAdjust="spacingAndGlyphs">4.4s</text>
+<text x="694.4" y="276.5" fill="#CCCCCC" textLength="92.4" lengthAdjust="spacingAndGlyphs">gpt-oss:20b</text>
+<text x="14" y="296.5" fill="#CCCCCC" textLength="67.2" lengthAdjust="spacingAndGlyphs">14:28:12</text>
+<text x="98" y="296.5" fill="rgb(52,211,153)" textLength="33.6" lengthAdjust="spacingAndGlyphs">Done</text>
+<text x="182" y="296.5" fill="#CCCCCC" textLength="50.4" lengthAdjust="spacingAndGlyphs">10,010</text>
+<text x="282.8" y="296.5" fill="#CCCCCC" textLength="25.2" lengthAdjust="spacingAndGlyphs">832</text>
+<text x="358.4" y="296.5" fill="#CCCCCC" textLength="25.2" lengthAdjust="spacingAndGlyphs">767</text>
+<text x="417.2" y="296.5" fill="#CCCCCC" textLength="33.6" lengthAdjust="spacingAndGlyphs">79.8</text>
+<text x="492.8" y="296.5" fill="#CCCCCC" textLength="33.6" lengthAdjust="spacingAndGlyphs">3.3s</text>
+<text x="568.4" y="296.5" fill="#CCCCCC" textLength="33.6" lengthAdjust="spacingAndGlyphs">9.6s</text>
+<text x="635.6" y="296.5" fill="#CCCCCC" textLength="42" lengthAdjust="spacingAndGlyphs">12.9s</text>
+<text x="694.4" y="296.5" fill="#CCCCCC" textLength="92.4" lengthAdjust="spacingAndGlyphs">gpt-oss:20b</text>
+<text x="14" y="316.5" fill="#CCCCCC" textLength="67.2" lengthAdjust="spacingAndGlyphs">14:26:28</text>
+<text x="98" y="316.5" fill="rgb(52,211,153)" textLength="33.6" lengthAdjust="spacingAndGlyphs">Done</text>
+<text x="182" y="316.5" fill="#CCCCCC" textLength="50.4" lengthAdjust="spacingAndGlyphs">30,074</text>
+<text x="257.6" y="316.5" fill="#CCCCCC" textLength="50.4" lengthAdjust="spacingAndGlyphs">25,324</text>
+<text x="341.6" y="316.5" fill="#CCCCCC" textLength="42" lengthAdjust="spacingAndGlyphs">2,092</text>
+<text x="417.2" y="316.5" fill="#CCCCCC" textLength="33.6" lengthAdjust="spacingAndGlyphs">68.5</text>
+<text x="492.8" y="316.5" fill="#CCCCCC" textLength="33.6" lengthAdjust="spacingAndGlyphs">1.6s</text>
+<text x="560" y="316.5" fill="#CCCCCC" textLength="42" lengthAdjust="spacingAndGlyphs">30.6s</text>
+<text x="635.6" y="316.5" fill="#CCCCCC" textLength="42" lengthAdjust="spacingAndGlyphs">32.3s</text>
+<text x="694.4" y="316.5" fill="#CCCCCC" textLength="92.4" lengthAdjust="spacingAndGlyphs">gpt-oss:20b</text>
+<text x="14" y="336.5" fill="#CCCCCC" textLength="67.2" lengthAdjust="spacingAndGlyphs">14:25:01</text>
+<text x="98" y="336.5" fill="rgb(52,211,153)" textLength="33.6" lengthAdjust="spacingAndGlyphs">Done</text>
+<text x="182" y="336.5" fill="#CCCCCC" textLength="50.4" lengthAdjust="spacingAndGlyphs">37,974</text>
+<text x="257.6" y="336.5" fill="#CCCCCC" textLength="50.4" lengthAdjust="spacingAndGlyphs">13,180</text>
+<text x="341.6" y="336.5" fill="#CCCCCC" textLength="42" lengthAdjust="spacingAndGlyphs">2,336</text>
+<text x="417.2" y="336.5" fill="#CCCCCC" textLength="33.6" lengthAdjust="spacingAndGlyphs">86.1</text>
+<text x="492.8" y="336.5" fill="#CCCCCC" textLength="33.6" lengthAdjust="spacingAndGlyphs">7.9s</text>
+<text x="560" y="336.5" fill="#CCCCCC" textLength="42" lengthAdjust="spacingAndGlyphs">27.1s</text>
+<text x="635.6" y="336.5" fill="#CCCCCC" textLength="42" lengthAdjust="spacingAndGlyphs">35.1s</text>
+<text x="694.4" y="336.5" fill="#CCCCCC" textLength="92.4" lengthAdjust="spacingAndGlyphs">gpt-oss:20b</text>
+<text x="14" y="356.5" fill="#CCCCCC" textLength="67.2" lengthAdjust="spacingAndGlyphs">14:23:28</text>
+<text x="98" y="356.5" fill="rgb(52,211,153)" textLength="33.6" lengthAdjust="spacingAndGlyphs">Done</text>
+<text x="182" y="356.5" fill="#CCCCCC" textLength="50.4" lengthAdjust="spacingAndGlyphs">25,630</text>
+<text x="266" y="356.5" fill="#CCCCCC" textLength="42" lengthAdjust="spacingAndGlyphs">3,359</text>
+<text x="341.6" y="356.5" fill="#CCCCCC" textLength="42" lengthAdjust="spacingAndGlyphs">1,092</text>
+<text x="417.2" y="356.5" fill="#CCCCCC" textLength="33.6" lengthAdjust="spacingAndGlyphs">58.4</text>
+<text x="492.8" y="356.5" fill="#CCCCCC" textLength="33.6" lengthAdjust="spacingAndGlyphs">8.4s</text>
+<text x="560" y="356.5" fill="#CCCCCC" textLength="42" lengthAdjust="spacingAndGlyphs">18.7s</text>
+<text x="635.6" y="356.5" fill="#CCCCCC" textLength="42" lengthAdjust="spacingAndGlyphs">27.2s</text>
+<text x="694.4" y="356.5" fill="#CCCCCC" textLength="126" lengthAdjust="spacingAndGlyphs">qwen3-coder:30b</text>
+<text x="14" y="376.5" fill="#CCCCCC" textLength="67.2" lengthAdjust="spacingAndGlyphs">14:22:54</text>
+<text x="98" y="376.5" fill="rgb(52,211,153)" textLength="33.6" lengthAdjust="spacingAndGlyphs">Done</text>
+<text x="182" y="376.5" fill="#CCCCCC" textLength="50.4" lengthAdjust="spacingAndGlyphs">19,897</text>
+<text x="266" y="376.5" fill="#CCCCCC" textLength="42" lengthAdjust="spacingAndGlyphs">5,183</text>
+<text x="358.4" y="376.5" fill="#CCCCCC" textLength="25.2" lengthAdjust="spacingAndGlyphs">654</text>
+<text x="417.2" y="376.5" fill="#CCCCCC" textLength="33.6" lengthAdjust="spacingAndGlyphs">63.5</text>
+<text x="492.8" y="376.5" fill="#CCCCCC" textLength="33.6" lengthAdjust="spacingAndGlyphs">5.2s</text>
+<text x="560" y="376.5" fill="#CCCCCC" textLength="42" lengthAdjust="spacingAndGlyphs">10.3s</text>
+<text x="635.6" y="376.5" fill="#CCCCCC" textLength="42" lengthAdjust="spacingAndGlyphs">15.6s</text>
+<text x="694.4" y="376.5" fill="#CCCCCC" textLength="126" lengthAdjust="spacingAndGlyphs">qwen3-coder:30b</text>
+<text x="14" y="396.5" fill="#CCCCCC" textLength="67.2" lengthAdjust="spacingAndGlyphs">14:22:15</text>
+<text x="98" y="396.5" fill="rgb(52,211,153)" textLength="33.6" lengthAdjust="spacingAndGlyphs">Done</text>
+<text x="182" y="396.5" fill="#CCCCCC" textLength="50.4" lengthAdjust="spacingAndGlyphs">14,369</text>
+<text x="282.8" y="396.5" fill="#CCCCCC" textLength="25.2" lengthAdjust="spacingAndGlyphs">425</text>
+<text x="358.4" y="396.5" fill="#CCCCCC" textLength="25.2" lengthAdjust="spacingAndGlyphs">361</text>
+<text x="417.2" y="396.5" fill="#CCCCCC" textLength="33.6" lengthAdjust="spacingAndGlyphs">63.3</text>
+<text x="492.8" y="396.5" fill="#CCCCCC" textLength="33.6" lengthAdjust="spacingAndGlyphs">4.4s</text>
+<text x="568.4" y="396.5" fill="#CCCCCC" textLength="33.6" lengthAdjust="spacingAndGlyphs">5.7s</text>
+<text x="635.6" y="396.5" fill="#CCCCCC" textLength="42" lengthAdjust="spacingAndGlyphs">10.2s</text>
+<text x="694.4" y="396.5" fill="#CCCCCC" textLength="126" lengthAdjust="spacingAndGlyphs">qwen3-coder:30b</text>
+<text x="14" y="436.5" fill="#CCCCCC" font-weight="700" textLength="134.4" lengthAdjust="spacingAndGlyphs">HTTP calls (100)</text>
+<text x="14" y="456.5" fill="#CCCCCC" opacity=".6" textLength="33.6" lengthAdjust="spacingAndGlyphs">TIME</text>
+<text x="98" y="456.5" fill="#CCCCCC" opacity=".6" textLength="33.6" lengthAdjust="spacingAndGlyphs">CODE</text>
+<text x="198.8" y="456.5" fill="#CCCCCC" opacity=".6" textLength="33.6" lengthAdjust="spacingAndGlyphs">TOOK</text>
+<text x="249.2" y="456.5" fill="#CCCCCC" opacity=".6" textLength="50.4" lengthAdjust="spacingAndGlyphs">CLIENT</text>
+<text x="392" y="456.5" fill="#CCCCCC" opacity=".6" textLength="67.2" lengthAdjust="spacingAndGlyphs">ENDPOINT</text>
+<text x="14" y="476.5" fill="#CCCCCC" textLength="67.2" lengthAdjust="spacingAndGlyphs">14:32:03</text>
+<text x="98" y="476.5" fill="rgb(52,211,153)" textLength="25.2" lengthAdjust="spacingAndGlyphs">200</text>
+<text x="190.4" y="476.5" fill="#CCCCCC" textLength="42" lengthAdjust="spacingAndGlyphs">30.0s</text>
+<text x="249.2" y="476.5" fill="#CCCCCC" textLength="84" lengthAdjust="spacingAndGlyphs">192.0.2.34</text>
+<text x="392" y="476.5" fill="#CCCCCC" textLength="210" lengthAdjust="spacingAndGlyphs">POST /v1/chat/completions</text>
+<text x="14" y="496.5" fill="#CCCCCC" textLength="67.2" lengthAdjust="spacingAndGlyphs">14:31:44</text>
+<text x="98" y="496.5" fill="rgb(52,211,153)" textLength="25.2" lengthAdjust="spacingAndGlyphs">200</text>
+<text x="190.4" y="496.5" fill="#CCCCCC" textLength="42" lengthAdjust="spacingAndGlyphs">43.7s</text>
+<text x="249.2" y="496.5" fill="#CCCCCC" textLength="84" lengthAdjust="spacingAndGlyphs">192.0.2.34</text>
+<text x="392" y="496.5" fill="#CCCCCC" textLength="210" lengthAdjust="spacingAndGlyphs">POST /v1/chat/completions</text>
+<text x="14" y="516.5" fill="#CCCCCC" textLength="67.2" lengthAdjust="spacingAndGlyphs">14:29:59</text>
+<text x="98" y="516.5" fill="rgb(52,211,153)" textLength="25.2" lengthAdjust="spacingAndGlyphs">200</text>
+<text x="190.4" y="516.5" fill="#CCCCCC" textLength="42" lengthAdjust="spacingAndGlyphs">11.6s</text>
+<text x="249.2" y="516.5" fill="#CCCCCC" textLength="75.6" lengthAdjust="spacingAndGlyphs">127.0.0.1</text>
+<text x="392" y="516.5" fill="#CCCCCC" textLength="210" lengthAdjust="spacingAndGlyphs">POST /v1/chat/completions</text>
+<text x="14" y="536.5" fill="#CCCCCC" textLength="67.2" lengthAdjust="spacingAndGlyphs">14:29:31</text>
+<text x="98" y="536.5" fill="rgb(52,211,153)" textLength="25.2" lengthAdjust="spacingAndGlyphs">200</text>
+<text x="190.4" y="536.5" fill="#CCCCCC" textLength="42" lengthAdjust="spacingAndGlyphs">31.4s</text>
+<text x="249.2" y="536.5" fill="#CCCCCC" textLength="84" lengthAdjust="spacingAndGlyphs">192.0.2.21</text>
+<text x="392" y="536.5" fill="#CCCCCC" textLength="210" lengthAdjust="spacingAndGlyphs">POST /v1/chat/completions</text>
+<text x="14" y="556.5" fill="#CCCCCC" textLength="67.2" lengthAdjust="spacingAndGlyphs">14:28:46</text>
+<text x="98" y="556.5" fill="rgb(52,211,153)" textLength="25.2" lengthAdjust="spacingAndGlyphs">200</text>
+<text x="198.8" y="556.5" fill="#CCCCCC" textLength="33.6" lengthAdjust="spacingAndGlyphs">4.4s</text>
+<text x="249.2" y="556.5" fill="#CCCCCC" textLength="75.6" lengthAdjust="spacingAndGlyphs">127.0.0.1</text>
+<text x="392" y="556.5" fill="#CCCCCC" textLength="210" lengthAdjust="spacingAndGlyphs">POST /v1/chat/completions</text>
+<text x="14" y="576.5" fill="#CCCCCC" textLength="67.2" lengthAdjust="spacingAndGlyphs">14:28:12</text>
+<text x="98" y="576.5" fill="rgb(52,211,153)" textLength="25.2" lengthAdjust="spacingAndGlyphs">200</text>
+<text x="190.4" y="576.5" fill="#CCCCCC" textLength="42" lengthAdjust="spacingAndGlyphs">12.9s</text>
+<text x="249.2" y="576.5" fill="#CCCCCC" textLength="84" lengthAdjust="spacingAndGlyphs">192.0.2.21</text>
+<text x="392" y="576.5" fill="#CCCCCC" textLength="210" lengthAdjust="spacingAndGlyphs">POST /v1/chat/completions</text>
+<text x="14" y="596.5" fill="#CCCCCC" textLength="67.2" lengthAdjust="spacingAndGlyphs">14:26:28</text>
+<text x="98" y="596.5" fill="rgb(52,211,153)" textLength="25.2" lengthAdjust="spacingAndGlyphs">200</text>
+<text x="190.4" y="596.5" fill="#CCCCCC" textLength="42" lengthAdjust="spacingAndGlyphs">32.3s</text>
+<text x="249.2" y="596.5" fill="#CCCCCC" textLength="84" lengthAdjust="spacingAndGlyphs">192.0.2.21</text>
+<text x="392" y="596.5" fill="#CCCCCC" textLength="210" lengthAdjust="spacingAndGlyphs">POST /v1/chat/completions</text>
+<text x="14" y="616.5" fill="#CCCCCC" textLength="67.2" lengthAdjust="spacingAndGlyphs">14:25:01</text>
+<text x="98" y="616.5" fill="rgb(52,211,153)" textLength="25.2" lengthAdjust="spacingAndGlyphs">200</text>
+<text x="190.4" y="616.5" fill="#CCCCCC" textLength="42" lengthAdjust="spacingAndGlyphs">35.1s</text>
+<text x="249.2" y="616.5" fill="#CCCCCC" textLength="84" lengthAdjust="spacingAndGlyphs">192.0.2.21</text>
+<text x="392" y="616.5" fill="#CCCCCC" textLength="210" lengthAdjust="spacingAndGlyphs">POST /v1/chat/completions</text>
+<text x="14" y="636.5" fill="#CCCCCC" textLength="67.2" lengthAdjust="spacingAndGlyphs">14:23:28</text>
+<text x="98" y="636.5" fill="rgb(52,211,153)" textLength="25.2" lengthAdjust="spacingAndGlyphs">200</text>
+<text x="190.4" y="636.5" fill="#CCCCCC" textLength="42" lengthAdjust="spacingAndGlyphs">27.2s</text>
+<text x="249.2" y="636.5" fill="#CCCCCC" textLength="75.6" lengthAdjust="spacingAndGlyphs">127.0.0.1</text>
+<text x="392" y="636.5" fill="#CCCCCC" textLength="117.6" lengthAdjust="spacingAndGlyphs">POST /api/chat</text>
+<text x="14" y="656.5" fill="#CCCCCC" textLength="67.2" lengthAdjust="spacingAndGlyphs">14:22:54</text>
+<text x="98" y="656.5" fill="rgb(52,211,153)" textLength="25.2" lengthAdjust="spacingAndGlyphs">200</text>
+<text x="190.4" y="656.5" fill="#CCCCCC" textLength="42" lengthAdjust="spacingAndGlyphs">15.6s</text>
+<text x="249.2" y="656.5" fill="#CCCCCC" textLength="84" lengthAdjust="spacingAndGlyphs">192.0.2.21</text>
+<text x="392" y="656.5" fill="#CCCCCC" textLength="117.6" lengthAdjust="spacingAndGlyphs">POST /api/chat</text>
+<text x="14" y="676.5" fill="#CCCCCC" textLength="67.2" lengthAdjust="spacingAndGlyphs">14:22:15</text>
+<text x="98" y="676.5" fill="rgb(52,211,153)" textLength="25.2" lengthAdjust="spacingAndGlyphs">200</text>
+<text x="190.4" y="676.5" fill="#CCCCCC" textLength="42" lengthAdjust="spacingAndGlyphs">10.2s</text>
+<text x="249.2" y="676.5" fill="#CCCCCC" textLength="84" lengthAdjust="spacingAndGlyphs">192.0.2.21</text>
+<text x="392" y="676.5" fill="#CCCCCC" textLength="117.6" lengthAdjust="spacingAndGlyphs">POST /api/chat</text>
+<text x="14" y="696.5" fill="#CCCCCC" textLength="67.2" lengthAdjust="spacingAndGlyphs">14:22:11</text>
+<text x="98" y="696.5" fill="rgb(245,197,107)" textLength="25.2" lengthAdjust="spacingAndGlyphs">404</text>
+<text x="182" y="696.5" fill="#CCCCCC" textLength="50.4" lengthAdjust="spacingAndGlyphs">34.7ms</text>
+<text x="249.2" y="696.5" fill="#CCCCCC" textLength="84" lengthAdjust="spacingAndGlyphs">192.0.2.21</text>
+<text x="392" y="696.5" fill="#CCCCCC" textLength="117.6" lengthAdjust="spacingAndGlyphs">POST /api/show</text>
+<text x="14" y="716.5" fill="#CCCCCC" opacity=".6" textLength="75.6" lengthAdjust="spacingAndGlyphs">1-6 views</text>
+<text x="114.8" y="716.5" fill="#CCCCCC" opacity=".6" textLength="75.6" lengthAdjust="spacingAndGlyphs">↑↓ select</text>
+<text x="215.6" y="716.5" fill="#CCCCCC" opacity=".6" textLength="84" lengthAdjust="spacingAndGlyphs">Enter open</text>
+<text x="324.8" y="716.5" fill="#CCCCCC" opacity=".6" textLength="67.2" lengthAdjust="spacingAndGlyphs">/ filter</text>
+<text x="417.2" y="716.5" fill="#CCCCCC" opacity=".6" textLength="100.8" lengthAdjust="spacingAndGlyphs">Space freeze</text>
+<text x="543.2" y="716.5" fill="#CCCCCC" opacity=".6" textLength="50.4" lengthAdjust="spacingAndGlyphs">? help</text>
+<text x="618.8" y="716.5" fill="#CCCCCC" opacity=".6" textLength="50.4" lengthAdjust="spacingAndGlyphs">q quit</text>
+</svg>

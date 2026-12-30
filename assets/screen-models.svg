@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1136.8 532" width="1136.8" height="532" role="img" aria-label="ollama-monitor, Models view with sample data" font-family="ui-monospace,'Cascadia Mono',Menlo,Consolas,'DejaVu Sans Mono',monospace" font-size="14">
+<rect width="1136.8" height="532" rx="10" fill="#0C0C0C"/>
+<path fill="#1F1F1F" d="M0 34V10a10 10 0 0 1 10-10H1126.8a10 10 0 0 1 10 10V34z"/>
+<circle cx="20" cy="17" r="6" fill="#FF5F57"/><circle cx="40" cy="17" r="6" fill="#FEBC2E"/><circle cx="60" cy="17" r="6" fill="#28C840"/>
+<text x="568.4" y="22" text-anchor="middle" font-size="12.5" fill="#CCCCCC" opacity=".7">ollama-monitor</text>
+<path fill="rgb(228,228,231)" d="M14 42h185v20H14z"/>
+<text x="22.4" y="56.5" fill="rgb(12,12,12)" font-weight="700" textLength="168" lengthAdjust="spacingAndGlyphs">^•&gt;•^ OLLAMA MONITOR</text>
+<text x="215.6" y="56.5" fill="#CCCCCC" font-weight="700" textLength="235.2" lengthAdjust="spacingAndGlyphs">local http://127.0.0.1:11434</text>
+<text x="476" y="56.5" fill="#CCCCCC" font-weight="700" textLength="235.2" lengthAdjust="spacingAndGlyphs">gpt-oss:20b, qwen3-coder:30b</text>
+<text x="946.4" y="56.5" fill="rgb(52,211,153)" textLength="100.8" lengthAdjust="spacingAndGlyphs">● Generating</text>
+<text x="1072.4" y="56.5" fill="rgb(52,211,153)" font-weight="700" textLength="50.4" lengthAdjust="spacingAndGlyphs">[LIVE]</text>
+<text x="14" y="76.5" fill="#CCCCCC" textLength="84" lengthAdjust="spacingAndGlyphs">1 Overview</text>
+<text x="114.8" y="76.5" fill="#CCCCCC" textLength="58.8" lengthAdjust="spacingAndGlyphs">2 Slots</text>
+<text x="190.4" y="76.5" fill="#CCCCCC" textLength="84" lengthAdjust="spacingAndGlyphs">3 Requests</text>
+<text x="291.2" y="76.5" fill="#CCCCCC" font-weight="700" textLength="84" lengthAdjust="spacingAndGlyphs">[4 Models]</text>
+<text x="392" y="76.5" fill="#CCCCCC" textLength="84" lengthAdjust="spacingAndGlyphs">5 Hardware</text>
+<text x="492.8" y="76.5" fill="#CCCCCC" textLength="50.4" lengthAdjust="spacingAndGlyphs">6 Logs</text>
+<path fill="none" stroke="#CCCCCC" opacity=".6" d="M14 82m0 10h1108.8"/>
+<text x="14" y="116.5" fill="#CCCCCC" font-weight="700" textLength="142.8" lengthAdjust="spacingAndGlyphs">Loaded models (2)</text>
+<text x="182" y="116.5" fill="#CCCCCC" opacity=".6" textLength="117.6" lengthAdjust="spacingAndGlyphs">Ollama 0.40.26</text>
+<text x="324.8" y="116.5" fill="#CCCCCC" opacity=".6" textLength="327.6" lengthAdjust="spacingAndGlyphs">disk 195 GB used by models, 812 GB free</text>
+<text x="14" y="136.5" fill="#CCCCCC" opacity=".6" textLength="42" lengthAdjust="spacingAndGlyphs">MODEL</text>
+<text x="383.6" y="136.5" fill="#CCCCCC" opacity=".6" textLength="50.4" lengthAdjust="spacingAndGlyphs">PARAMS</text>
+<text x="450.8" y="136.5" fill="#CCCCCC" opacity=".6" textLength="42" lengthAdjust="spacingAndGlyphs">QUANT</text>
+<text x="534.8" y="136.5" fill="#CCCCCC" opacity=".6" textLength="58.8" lengthAdjust="spacingAndGlyphs">SIZE GB</text>
+<text x="610.4" y="136.5" fill="#CCCCCC" opacity=".6" textLength="50.4" lengthAdjust="spacingAndGlyphs">ON GPU</text>
+<text x="694.4" y="136.5" fill="#CCCCCC" opacity=".6" textLength="25.2" lengthAdjust="spacingAndGlyphs">CTX</text>
+<text x="744.8" y="136.5" fill="#CCCCCC" opacity=".6" textLength="58.8" lengthAdjust="spacingAndGlyphs">UNLOADS</text>
+<path fill="#CCCCCC" d="M14 142h789.8v20H14z"/>
+<text x="14" y="156.5" fill="#0C0C0C" textLength="92.4" lengthAdjust="spacingAndGlyphs">gpt-oss:20b</text>
+<text x="392" y="156.5" fill="#0C0C0C" textLength="42" lengthAdjust="spacingAndGlyphs">20.9B</text>
+<text x="450.8" y="156.5" fill="#0C0C0C" textLength="42" lengthAdjust="spacingAndGlyphs">MXFP4</text>
+<text x="560" y="156.5" fill="#0C0C0C" textLength="33.6" lengthAdjust="spacingAndGlyphs">17.2</text>
+<text x="627.2" y="156.5" fill="#0C0C0C" textLength="33.6" lengthAdjust="spacingAndGlyphs">100%</text>
+<text x="686" y="156.5" fill="#0C0C0C" textLength="33.6" lengthAdjust="spacingAndGlyphs">128K</text>
+<text x="753.2" y="156.5" fill="#0C0C0C" textLength="50.4" lengthAdjust="spacingAndGlyphs">59m00s</text>
+<text x="14" y="176.5" fill="#CCCCCC" textLength="126" lengthAdjust="spacingAndGlyphs">qwen3-coder:30b</text>
+<text x="392" y="176.5" fill="#CCCCCC" textLength="42" lengthAdjust="spacingAndGlyphs">30.5B</text>
+<text x="450.8" y="176.5" fill="#CCCCCC" textLength="50.4" lengthAdjust="spacingAndGlyphs">Q4_K_M</text>
+<text x="560" y="176.5" fill="#CCCCCC" textLength="33.6" lengthAdjust="spacingAndGlyphs">21.3</text>
+<text x="627.2" y="176.5" fill="#CCCCCC" textLength="33.6" lengthAdjust="spacingAndGlyphs">100%</text>
+<text x="694.4" y="176.5" fill="#CCCCCC" textLength="25.2" lengthAdjust="spacingAndGlyphs">64K</text>
+<text x="753.2" y="176.5" fill="#CCCCCC" textLength="50.4" lengthAdjust="spacingAndGlyphs">58m00s</text>
+<text x="14" y="216.5" fill="#CCCCCC" font-weight="700" textLength="176.4" lengthAdjust="spacingAndGlyphs">Available models (11)</text>
+<text x="14" y="236.5" fill="#CCCCCC" opacity=".6" textLength="42" lengthAdjust="spacingAndGlyphs">MODEL</text>
+<text x="383.6" y="236.5" fill="#CCCCCC" opacity=".6" textLength="50.4" lengthAdjust="spacingAndGlyphs">PARAMS</text>
+<text x="450.8" y="236.5" fill="#CCCCCC" opacity=".6" textLength="42" lengthAdjust="spacingAndGlyphs">QUANT</text>
+<text x="534.8" y="236.5" fill="#CCCCCC" opacity=".6" textLength="58.8" lengthAdjust="spacingAndGlyphs">SIZE GB</text>
+<text x="610.4" y="236.5" fill="#CCCCCC" opacity=".6" textLength="58.8" lengthAdjust="spacingAndGlyphs">MAX CTX</text>
+<text x="686" y="236.5" fill="#CCCCCC" opacity=".6" textLength="67.2" lengthAdjust="spacingAndGlyphs">FITS NOW</text>
+<text x="770" y="236.5" fill="#CCCCCC" opacity=".6" textLength="67.2" lengthAdjust="spacingAndGlyphs">MODIFIED</text>
+<text x="870.8" y="236.5" fill="#CCCCCC" opacity=".6" textLength="100.8" lengthAdjust="spacingAndGlyphs">CAPABILITIES</text>
+<text x="14" y="256.5" fill="rgb(52,211,153)" textLength="92.4" lengthAdjust="spacingAndGlyphs">gpt-oss:20b</text>
+<text x="392" y="256.5" fill="#CCCCCC" textLength="42" lengthAdjust="spacingAndGlyphs">20.9B</text>
+<text x="450.8" y="256.5" fill="#CCCCCC" textLength="42" lengthAdjust="spacingAndGlyphs">MXFP4</text>
+<text x="560" y="256.5" fill="#CCCCCC" textLength="33.6" lengthAdjust="spacingAndGlyphs">12.9</text>
+<text x="635.6" y="256.5" fill="#CCCCCC" textLength="33.6" lengthAdjust="spacingAndGlyphs">128K</text>
+<text x="686" y="256.5" fill="#CCCCCC" textLength="50.4" lengthAdjust="spacingAndGlyphs">loaded</text>
+<text x="770" y="256.5" fill="#CCCCCC" textLength="84" lengthAdjust="spacingAndGlyphs">2026-12-11</text>
+<text x="870.8" y="256.5" fill="#CCCCCC" textLength="126" lengthAdjust="spacingAndGlyphs">tools, thinking</text>
+<text x="14" y="276.5" fill="rgb(52,211,153)" textLength="126" lengthAdjust="spacingAndGlyphs">qwen3-coder:30b</text>
+<text x="392" y="276.5" fill="#CCCCCC" textLength="42" lengthAdjust="spacingAndGlyphs">30.5B</text>
+<text x="450.8" y="276.5" fill="#CCCCCC" textLength="50.4" lengthAdjust="spacingAndGlyphs">Q4_K_M</text>
+<text x="560" y="276.5" fill="#CCCCCC" textLength="33.6" lengthAdjust="spacingAndGlyphs">17.3</text>
+<text x="635.6" y="276.5" fill="#CCCCCC" textLength="33.6" lengthAdjust="spacingAndGlyphs">256K</text>
+<text x="686" y="276.5" fill="#CCCCCC" textLength="50.4" lengthAdjust="spacingAndGlyphs">loaded</text>
+<text x="770" y="276.5" fill="#CCCCCC" textLength="84" lengthAdjust="spacingAndGlyphs">2026-12-09</text>
+<text x="870.8" y="276.5" fill="#CCCCCC" textLength="42" lengthAdjust="spacingAndGlyphs">tools</text>
+<text x="14" y="296.5" fill="#CCCCCC" textLength="84" lengthAdjust="spacingAndGlyphs">gemma3:27b</text>
+<text x="392" y="296.5" fill="#CCCCCC" textLength="42" lengthAdjust="spacingAndGlyphs">27.4B</text>
+<text x="450.8" y="296.5" fill="#CCCCCC" textLength="50.4" lengthAdjust="spacingAndGlyphs">Q4_K_M</text>
+<text x="560" y="296.5" fill="#CCCCCC" textLength="33.6" lengthAdjust="spacingAndGlyphs">16.2</text>
+<text x="635.6" y="296.5" fill="#CCCCCC" textLength="33.6" lengthAdjust="spacingAndGlyphs">128K</text>
+<text x="686" y="296.5" fill="#CCCCCC" textLength="67.2" lengthAdjust="spacingAndGlyphs">if freed</text>
+<text x="770" y="296.5" fill="#CCCCCC" textLength="84" lengthAdjust="spacingAndGlyphs">2026-12-02</text>
+<text x="870.8" y="296.5" fill="#CCCCCC" textLength="50.4" lengthAdjust="spacingAndGlyphs">vision</text>
+<text x="14" y="316.5" fill="#CCCCCC" textLength="168" lengthAdjust="spacingAndGlyphs">mistral-small3.2:24b</text>
+<text x="392" y="316.5" fill="#CCCCCC" textLength="42" lengthAdjust="spacingAndGlyphs">24.0B</text>
+<text x="450.8" y="316.5" fill="#CCCCCC" textLength="50.4" lengthAdjust="spacingAndGlyphs">Q4_K_M</text>
+<text x="560" y="316.5" fill="#CCCCCC" textLength="33.6" lengthAdjust="spacingAndGlyphs">14.2</text>
+<text x="635.6" y="316.5" fill="#CCCCCC" textLength="33.6" lengthAdjust="spacingAndGlyphs">128K</text>
+<text x="686" y="316.5" fill="#CCCCCC" textLength="67.2" lengthAdjust="spacingAndGlyphs">if freed</text>
+<text x="770" y="316.5" fill="#CCCCCC" textLength="84" lengthAdjust="spacingAndGlyphs">2026-11-24</text>
+<text x="870.8" y="316.5" fill="#CCCCCC" textLength="109.2" lengthAdjust="spacingAndGlyphs">vision, tools</text>
+<text x="14" y="336.5" fill="#CCCCCC" textLength="100.8" lengthAdjust="spacingAndGlyphs">gpt-oss:120b</text>
+<text x="383.6" y="336.5" fill="#CCCCCC" textLength="50.4" lengthAdjust="spacingAndGlyphs">116.8B</text>
+<text x="450.8" y="336.5" fill="#CCCCCC" textLength="42" lengthAdjust="spacingAndGlyphs">MXFP4</text>
+<text x="560" y="336.5" fill="#CCCCCC" textLength="33.6" lengthAdjust="spacingAndGlyphs">60.9</text>
+<text x="635.6" y="336.5" fill="#CCCCCC" textLength="33.6" lengthAdjust="spacingAndGlyphs">128K</text>
+<text x="686" y="336.5" fill="#CCCCCC" textLength="50.4" lengthAdjust="spacingAndGlyphs">partly</text>
+<text x="770" y="336.5" fill="#CCCCCC" textLength="84" lengthAdjust="spacingAndGlyphs">2026-11-18</text>
+<text x="870.8" y="336.5" fill="#CCCCCC" textLength="126" lengthAdjust="spacingAndGlyphs">tools, thinking</text>
+<text x="14" y="356.5" fill="#CCCCCC" textLength="100.8" lengthAdjust="spacingAndGlyphs">llama3.3:70b</text>
+<text x="392" y="356.5" fill="#CCCCCC" textLength="42" lengthAdjust="spacingAndGlyphs">70.6B</text>
+<text x="450.8" y="356.5" fill="#CCCCCC" textLength="50.4" lengthAdjust="spacingAndGlyphs">Q4_K_M</text>
+<text x="560" y="356.5" fill="#CCCCCC" textLength="33.6" lengthAdjust="spacingAndGlyphs">39.6</text>
+<text x="635.6" y="356.5" fill="#CCCCCC" textLength="33.6" lengthAdjust="spacingAndGlyphs">128K</text>
+<text x="686" y="356.5" fill="#CCCCCC" textLength="67.2" lengthAdjust="spacingAndGlyphs">if freed</text>
+<text x="770" y="356.5" fill="#CCCCCC" textLength="84" lengthAdjust="spacingAndGlyphs">2026-11-03</text>
+<text x="870.8" y="356.5" fill="#CCCCCC" textLength="42" lengthAdjust="spacingAndGlyphs">tools</text>
+<text x="14" y="376.5" fill="#CCCCCC" textLength="126" lengthAdjust="spacingAndGlyphs">deepseek-r1:32b</text>
+<text x="392" y="376.5" fill="#CCCCCC" textLength="42" lengthAdjust="spacingAndGlyphs">32.8B</text>
+<text x="450.8" y="376.5" fill="#CCCCCC" textLength="50.4" lengthAdjust="spacingAndGlyphs">Q4_K_M</text>
+<text x="560" y="376.5" fill="#CCCCCC" textLength="33.6" lengthAdjust="spacingAndGlyphs">18.5</text>
+<text x="635.6" y="376.5" fill="#CCCCCC" textLength="33.6" lengthAdjust="spacingAndGlyphs">128K</text>
+<text x="686" y="376.5" fill="#CCCCCC" textLength="67.2" lengthAdjust="spacingAndGlyphs">if freed</text>
+<text x="770" y="376.5" fill="#CCCCCC" textLength="84" lengthAdjust="spacingAndGlyphs">2026-10-27</text>
+<text x="870.8" y="376.5" fill="#CCCCCC" textLength="67.2" lengthAdjust="spacingAndGlyphs">thinking</text>
+<text x="14" y="396.5" fill="#CCCCCC" textLength="67.2" lengthAdjust="spacingAndGlyphs">qwen3:8b</text>
+<text x="400.4" y="396.5" fill="#CCCCCC" textLength="33.6" lengthAdjust="spacingAndGlyphs">8.2B</text>
+<text x="450.8" y="396.5" fill="#CCCCCC" textLength="50.4" lengthAdjust="spacingAndGlyphs">Q4_K_M</text>
+<text x="568.4" y="396.5" fill="#CCCCCC" textLength="25.2" lengthAdjust="spacingAndGlyphs">4.8</text>
+<text x="644" y="396.5" fill="#CCCCCC" textLength="25.2" lengthAdjust="spacingAndGlyphs">40K</text>
+<text x="686" y="396.5" fill="#CCCCCC" textLength="25.2" lengthAdjust="spacingAndGlyphs">yes</text>
+<text x="770" y="396.5" fill="#CCCCCC" textLength="84" lengthAdjust="spacingAndGlyphs">2026-10-20</text>
+<text x="870.8" y="396.5" fill="#CCCCCC" textLength="126" lengthAdjust="spacingAndGlyphs">tools, thinking</text>
+<text x="14" y="416.5" fill="#CCCCCC" textLength="67.2" lengthAdjust="spacingAndGlyphs">phi4:14b</text>
+<text x="392" y="416.5" fill="#CCCCCC" textLength="42" lengthAdjust="spacingAndGlyphs">14.7B</text>
+<text x="450.8" y="416.5" fill="#CCCCCC" textLength="50.4" lengthAdjust="spacingAndGlyphs">Q4_K_M</text>
+<text x="568.4" y="416.5" fill="#CCCCCC" textLength="25.2" lengthAdjust="spacingAndGlyphs">8.5</text>
+<text x="644" y="416.5" fill="#CCCCCC" textLength="25.2" lengthAdjust="spacingAndGlyphs">16K</text>
+<text x="686" y="416.5" fill="#CCCCCC" textLength="67.2" lengthAdjust="spacingAndGlyphs">if freed</text>
+<text x="770" y="416.5" fill="#CCCCCC" textLength="84" lengthAdjust="spacingAndGlyphs">2026-10-06</text>
+<text x="14" y="436.5" fill="#CCCCCC" textLength="92.4" lengthAdjust="spacingAndGlyphs">llama3.2:3b</text>
+<text x="400.4" y="436.5" fill="#CCCCCC" textLength="33.6" lengthAdjust="spacingAndGlyphs">3.2B</text>
+<text x="450.8" y="436.5" fill="#CCCCCC" textLength="50.4" lengthAdjust="spacingAndGlyphs">Q4_K_M</text>
+<text x="568.4" y="436.5" fill="#CCCCCC" textLength="25.2" lengthAdjust="spacingAndGlyphs">1.9</text>
+<text x="635.6" y="436.5" fill="#CCCCCC" textLength="33.6" lengthAdjust="spacingAndGlyphs">128K</text>
+<text x="686" y="436.5" fill="#CCCCCC" textLength="25.2" lengthAdjust="spacingAndGlyphs">yes</text>
+<text x="770" y="436.5" fill="#CCCCCC" textLength="84" lengthAdjust="spacingAndGlyphs">2026-09-15</text>
+<text x="870.8" y="436.5" fill="#CCCCCC" textLength="42" lengthAdjust="spacingAndGlyphs">tools</text>
+<text x="14" y="456.5" fill="#CCCCCC" textLength="193.2" lengthAdjust="spacingAndGlyphs">nomic-embed-text:latest</text>
+<text x="400.4" y="456.5" fill="#CCCCCC" textLength="33.6" lengthAdjust="spacingAndGlyphs">137M</text>
+<text x="450.8" y="456.5" fill="#CCCCCC" textLength="25.2" lengthAdjust="spacingAndGlyphs">F16</text>
+<text x="568.4" y="456.5" fill="#CCCCCC" textLength="25.2" lengthAdjust="spacingAndGlyphs">0.3</text>
+<text x="652.4" y="456.5" fill="#CCCCCC" textLength="16.8" lengthAdjust="spacingAndGlyphs">2K</text>
+<text x="686" y="456.5" fill="#CCCCCC" textLength="25.2" lengthAdjust="spacingAndGlyphs">yes</text>
+<text x="770" y="456.5" fill="#CCCCCC" textLength="84" lengthAdjust="spacingAndGlyphs">2026-09-01</text>
+<text x="870.8" y="456.5" fill="#CCCCCC" textLength="75.6" lengthAdjust="spacingAndGlyphs">embedding</text>
+<text x="14" y="516.5" fill="#CCCCCC" opacity=".6" textLength="75.6" lengthAdjust="spacingAndGlyphs">1-6 views</text>
+<text x="114.8" y="516.5" fill="#CCCCCC" opacity=".6" textLength="75.6" lengthAdjust="spacingAndGlyphs">↑↓ select</text>
+<text x="215.6" y="516.5" fill="#CCCCCC" opacity=".6" textLength="84" lengthAdjust="spacingAndGlyphs">Enter open</text>
+<text x="324.8" y="516.5" fill="#CCCCCC" opacity=".6" textLength="67.2" lengthAdjust="spacingAndGlyphs">/ filter</text>
+<text x="417.2" y="516.5" fill="#CCCCCC" opacity=".6" textLength="100.8" lengthAdjust="spacingAndGlyphs">Space freeze</text>
+<text x="543.2" y="516.5" fill="#CCCCCC" opacity=".6" textLength="50.4" lengthAdjust="spacingAndGlyphs">? help</text>
+<text x="618.8" y="516.5" fill="#CCCCCC" opacity=".6" textLength="50.4" lengthAdjust="spacingAndGlyphs">q quit</text>
+</svg>

@@ -24,7 +24,7 @@ function pick<K extends Row['kind']>(rows: Row[], kind: K, room: number, selecte
   return { ...visible(own, room, selected), count: own.length };
 }
 
-const slotColor = (slot: Slot, theme: Theme) => (slot.state === 'generating' ? theme.accent : theme.reading);
+const slotColor = (slot: Slot, theme: Theme) => (slot.state === 'generating' ? theme.live : theme.reading);
 const ratio = (part: Num | undefined, whole: Num | undefined): Num => (part == null || !whole ? null : part / whole);
 const percent = (value: Num) => (value === null ? '--' : `${Math.round(value * 100)}%`);
 
@@ -38,7 +38,7 @@ export function overallState(snapshot: Snapshot): 'Idle' | 'Reading' | 'Generati
 function requestCells(request: RequestRecord, theme: Theme): Record<string, Cell> {
   return {
     time: clock(request.at),
-    status: request.status === 'done' ? { text: 'Done', color: theme.accent } : { text: 'Stopped', color: theme.warn },
+    status: request.status === 'done' ? { text: 'Done', color: theme.live } : { text: 'Stopped', color: theme.warn },
     model: request.model ?? '--',
     prompt: fixed(request.prompt),
     reused: fixed(request.reused),
@@ -102,25 +102,25 @@ function tiles(snapshot: Snapshot, theme: Theme): Omit<TileProps, 'width'>[] {
   const measured = snapshot.slots?.filter((slot) => slot.state === 'generating' && slot.tps !== null).length ?? 0;
   return [
     {
-      title: 'Speed', value: `${fixed(rates.gen, 1)} tok/s`, color: theme.accent, series: history.gen, low: 0,
+      title: 'Speed', value: `${fixed(rates.gen, 1)} tok/s`, color: theme.live, series: history.gen, low: 0,
       note: measured > 1 && rates.gen !== null ? `${measured} x ${fixed(rates.gen / measured, 1)} avg` : 'all slots',
     },
-    { title: 'GPU load', value: `${fixed(gpu?.util)} %`, note: gpu?.name ?? 'no reading', color: theme.accent, series: history.gpu, low: 0, high: 100 },
+    { title: 'GPU load', value: `${fixed(gpu?.util)} %`, note: gpu?.name ?? 'no reading', color: theme.live, series: history.gpu, low: 0, high: 100 },
     {
       title: shared ? 'Memory' : 'VRAM', value: `${gib(memUsed)} / ${gib(memTotal, 0)} GB`, note: shared ? 'CPU and GPU' : 'graphics memory',
-      color: theme.accent, series: history.mem, low: 0, high: memTotal ?? undefined,
+      color: theme.live, series: history.mem, low: 0, high: memTotal ?? undefined,
     },
     { title: 'GPU temp', value: `${fixed(gpu?.temp)} °C`, note: '', color: theme.warn, series: history.temp, low: 20, high: 100 },
-    { title: 'Power', value: `${fixed(gpu?.power)} W`, note: gpu?.clock != null ? `${fixed(gpu.clock)} MHz` : '', color: theme.accent, series: history.power, low: 0 },
+    { title: 'Power', value: `${fixed(gpu?.power)} W`, note: gpu?.clock != null ? `${fixed(gpu.clock)} MHz` : '', color: theme.live, series: history.power, low: 0 },
     {
-      title: 'Connections', value: fixed(connections?.total), color: theme.accent, series: history.conns, low: 0,
+      title: 'Connections', value: fixed(connections?.total), color: theme.live, series: history.conns, low: 0,
       // Ollama does not publish its queue. More connections than busy slots are waiting or merely kept open.
       note: connections ? `${Math.max(0, connections.total - busy)} waiting or idle` : 'no reading',
     },
-    { title: 'CPU', value: `${fixed(host?.cpu.load)} %`, note: host ? `${host.cpu.threads} threads` : 'no reading', color: theme.accent, series: history.cpu, low: 0, high: 100 },
+    { title: 'CPU', value: `${fixed(host?.cpu.load)} %`, note: host ? `${host.cpu.threads} threads` : 'no reading', color: theme.live, series: history.cpu, low: 0, high: 100 },
     {
       title: 'Disk read', value: `${fixed(host?.disk.read == null ? null : host.disk.read / 1e6, 1)} MB/s`,
-      note: `write ${fixed(host?.disk.write == null ? null : host.disk.write / 1e6, 1)} MB/s`, color: theme.accent, series: history.disk, low: 0,
+      note: `write ${fixed(host?.disk.write == null ? null : host.disk.write / 1e6, 1)} MB/s`, color: theme.live, series: history.disk, low: 0,
     },
   ];
 }
@@ -129,7 +129,7 @@ export function Overview({ snapshot, theme, width, height, filter, selected }: V
   const slots = snapshot.slots ?? [];
   const busy = slots.filter((slot) => slot.state !== 'idle');
   const state = overallState(snapshot);
-  const color = state === 'Error' ? theme.error : state === 'Reading' ? theme.reading : theme.accent;
+  const color = state === 'Error' ? theme.error : state === 'Reading' ? theme.reading : theme.live;
   const tileWidth = Math.max(18, Math.floor((width - 3) / 4));
   const all = tiles(snapshot, theme);
   const { today, alerts = [] } = snapshot;
@@ -269,7 +269,7 @@ export function Requests({ snapshot, theme, height, width, filter, selected }: V
         ]}
         rows={http.items.map(({ call }) => [
           clock(call.at),
-          { text: String(call.status), color: call.status < 400 ? theme.accent : call.status < 500 ? theme.warn : theme.error },
+          { text: String(call.status), color: call.status < 400 ? theme.live : call.status < 500 ? theme.warn : theme.error },
           call.duration, call.client, `${call.method} ${call.path}`,
         ])}
         empty="None"
@@ -337,7 +337,7 @@ export function Models({ snapshot, theme, width, height, filter, selected }: Vie
           ...(wide ? [{ title: 'CAPABILITIES', width: 30 }] : []),
         ]}
         rows={available.items.map(({ model }) => [
-          running.has(model.name) ? { text: model.name, color: theme.accent } : model.name,
+          running.has(model.name) ? { text: model.name, color: theme.live } : model.name,
           model.params ?? '--', model.quant ?? '--', gib(model.size), kilo(model.maxContext), running.has(model.name) ? 'loaded' : fits(model.size, snapshot),
           ...(dated ? [model.modifiedAt?.slice(0, 10) ?? '--'] : []),
           // Nearly every model has "completion"; what sets them apart is the rest.

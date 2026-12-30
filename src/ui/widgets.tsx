@@ -4,15 +4,25 @@ import type { Num } from '../types.js';
 import { fit, spark } from './format.js';
 
 export interface Theme {
-  accent: string;
+  /** As given to --theme. */
+  name: string;
+  /** Headings and the current tab. Without one they keep the terminal's own text colour. */
+  accent?: string;
+  /** The title: its ground, and the text on it. */
+  badge: string;
+  ink: string;
+  /** What is going on: states, charts, successful calls. */
+  live: string;
   reading: string;
   warn: string;
   error: string;
 }
 
+/** The first one is the default; `t` goes through them in this order. */
 export const THEMES: Theme[] = [
-  { accent: '#34d399', reading: '#5aa9ff', warn: '#f5c56b', error: '#f28b82' },
-  { accent: '#0c8a60', reading: '#1f6fd1', warn: '#9a6700', error: '#c0362c' },
+  { name: 'ollama', badge: '#E4E4E7', ink: '#0C0C0C', live: '#34D399', reading: '#5AA9FF', warn: '#F5C56B', error: '#F28B82' },
+  { name: 'violet', accent: '#A391FF', badge: '#A391FF', ink: '#0C0C0C', live: '#A391FF', reading: '#4CC9D9', warn: '#F5C56B', error: '#F28B82' },
+  { name: 'light', accent: '#3F3F46', badge: '#3F3F46', ink: '#FFFFFF', live: '#0C8A60', reading: '#1F6FD1', warn: '#9A6700', error: '#C0362C' },
 ];
 
 export function Bar({ value, width, color }: { value: Num; width: number; color: string }) {

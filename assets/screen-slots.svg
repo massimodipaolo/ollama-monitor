@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1136.8 752" width="1136.8" height="752" role="img" aria-label="ollama-monitor, Slots view with sample data" font-family="ui-monospace,'Cascadia Mono',Menlo,Consolas,'DejaVu Sans Mono',monospace" font-size="14">
+<rect width="1136.8" height="752" rx="10" fill="#0C0C0C"/>
+<path fill="#1F1F1F" d="M0 34V10a10 10 0 0 1 10-10H1126.8a10 10 0 0 1 10 10V34z"/>
+<circle cx="20" cy="17" r="6" fill="#FF5F57"/><circle cx="40" cy="17" r="6" fill="#FEBC2E"/><circle cx="60" cy="17" r="6" fill="#28C840"/>
+<text x="568.4" y="22" text-anchor="middle" font-size="12.5" fill="#CCCCCC" opacity=".7">ollama-monitor</text>
+<path fill="rgb(228,228,231)" d="M14 42h185v20H14z"/>
+<text x="22.4" y="56.5" fill="rgb(12,12,12)" font-weight="700" textLength="168" lengthAdjust="spacingAndGlyphs">^•&gt;•^ OLLAMA MONITOR</text>
+<text x="215.6" y="56.5" fill="#CCCCCC" font-weight="700" textLength="235.2" lengthAdjust="spacingAndGlyphs">local http://127.0.0.1:11434</text>
+<text x="476" y="56.5" fill="#CCCCCC" font-weight="700" textLength="235.2" lengthAdjust="spacingAndGlyphs">gpt-oss:20b, qwen3-coder:30b</text>
+<text x="946.4" y="56.5" fill="rgb(52,211,153)" textLength="100.8" lengthAdjust="spacingAndGlyphs">● Generating</text>
+<text x="1072.4" y="56.5" fill="rgb(52,211,153)" font-weight="700" textLength="50.4" lengthAdjust="spacingAndGlyphs">[LIVE]</text>
+<text x="14" y="76.5" fill="#CCCCCC" textLength="84" lengthAdjust="spacingAndGlyphs">1 Overview</text>
+<text x="114.8" y="76.5" fill="#CCCCCC" font-weight="700" textLength="75.6" lengthAdjust="spacingAndGlyphs">[2 Slots]</text>
+<text x="207.2" y="76.5" fill="#CCCCCC" textLength="84" lengthAdjust="spacingAndGlyphs">3 Requests</text>
+<text x="308" y="76.5" fill="#CCCCCC" textLength="67.2" lengthAdjust="spacingAndGlyphs">4 Models</text>
+<text x="392" y="76.5" fill="#CCCCCC" textLength="84" lengthAdjust="spacingAndGlyphs">5 Hardware</text>
+<text x="492.8" y="76.5" fill="#CCCCCC" textLength="50.4" lengthAdjust="spacingAndGlyphs">6 Logs</text>
+<path fill="none" stroke="#CCCCCC" opacity=".6" d="M14 82m0 10h1108.8"/>
+<path fill="#CCCCCC" d="M14 102h50.6v20H14z"/>
+<text x="14" y="116.5" fill="#0C0C0C" font-weight="700" textLength="50.4" lengthAdjust="spacingAndGlyphs">Slot 0</text>
+<text x="81.2" y="116.5" fill="rgb(52,211,153)" textLength="84" lengthAdjust="spacingAndGlyphs">generating</text>
+<text x="182" y="116.5" fill="#CCCCCC" textLength="92.4" lengthAdjust="spacingAndGlyphs">gpt-oss:20b</text>
+<text x="291.2" y="116.5" fill="#CCCCCC" opacity=".6" textLength="243.6" lengthAdjust="spacingAndGlyphs">for 28.1s, at most 31.6s more</text>
+<text x="14" y="136.5" fill="#CCCCCC" textLength="84" lengthAdjust="spacingAndGlyphs">71.4 tok/s</text>
+<text x="123.2" y="136.5" fill="#CCCCCC" textLength="243.6" lengthAdjust="spacingAndGlyphs">prompt 38,412 (31,744 reused)</text>
+<text x="392" y="136.5" fill="#CCCCCC" textLength="210" lengthAdjust="spacingAndGlyphs">output 1,840 of max 4,096</text>
+<text x="14" y="156.5" fill="#CCCCCC" opacity=".6" textLength="58.8" lengthAdjust="spacingAndGlyphs">context</text>
+<path fill="rgb(52,211,153)" d="M89.6 144h260.4v15H89.6z"/>
+<path fill="#CCCCCC" opacity=".18" d="M350 144h579.6v15H350z"/>
+<text x="946.4" y="156.5" fill="#CCCCCC" textLength="84" lengthAdjust="spacingAndGlyphs">39K / 128K</text>
+<text x="14" y="176.5" fill="#CCCCCC" opacity=".6" textLength="50.4" lengthAdjust="spacingAndGlyphs">output</text>
+<path fill="rgb(52,211,153)" d="M89.6 164h378v15H89.6z"/>
+<path fill="#CCCCCC" opacity=".18" d="M467.6 164h462v15H467.6z"/>
+<text x="946.4" y="176.5" fill="#CCCCCC" textLength="25.2" lengthAdjust="spacingAndGlyphs">45%</text>
+<text x="14" y="216.5" fill="#CCCCCC" font-weight="700" textLength="50.4" lengthAdjust="spacingAndGlyphs">Slot 1</text>
+<text x="81.2" y="216.5" fill="rgb(52,211,153)" textLength="84" lengthAdjust="spacingAndGlyphs">generating</text>
+<text x="182" y="216.5" fill="#CCCCCC" textLength="92.4" lengthAdjust="spacingAndGlyphs">gpt-oss:20b</text>
+<text x="291.2" y="216.5" fill="#CCCCCC" opacity=".6" textLength="67.2" lengthAdjust="spacingAndGlyphs">for 7.4s</text>
+<text x="14" y="236.5" fill="#CCCCCC" textLength="84" lengthAdjust="spacingAndGlyphs">68.9 tok/s</text>
+<text x="123.2" y="236.5" fill="#CCCCCC" textLength="226.8" lengthAdjust="spacingAndGlyphs">prompt 6,204 (2,048 reused)</text>
+<text x="375.2" y="236.5" fill="#CCCCCC" textLength="84" lengthAdjust="spacingAndGlyphs">output 412</text>
+<text x="484.4" y="236.5" fill="#CCCCCC" opacity=".6" textLength="126" lengthAdjust="spacingAndGlyphs">no output limit</text>
+<text x="14" y="256.5" fill="#CCCCCC" opacity=".6" textLength="58.8" lengthAdjust="spacingAndGlyphs">context</text>
+<path fill="rgb(52,211,153)" d="M89.6 244h42v15H89.6z"/>
+<path fill="#CCCCCC" opacity=".18" d="M131.6 244h798v15H131.6z"/>
+<text x="946.4" y="256.5" fill="#CCCCCC" textLength="75.6" lengthAdjust="spacingAndGlyphs">6K / 128K</text>
+<path fill="#CCCCCC" opacity=".18" d="M89.6 264h840v15H89.6z"/>
+<text x="14" y="276.5" fill="#CCCCCC" opacity=".6" textLength="50.4" lengthAdjust="spacingAndGlyphs">output</text>
+<text x="946.4" y="276.5" fill="#CCCCCC" textLength="16.8" lengthAdjust="spacingAndGlyphs">--</text>
+<text x="14" y="316.5" fill="#CCCCCC" font-weight="700" textLength="50.4" lengthAdjust="spacingAndGlyphs">Slot 2</text>
+<text x="81.2" y="316.5" fill="rgb(90,169,255)" textLength="58.8" lengthAdjust="spacingAndGlyphs">reading</text>
+<text x="182" y="316.5" fill="#CCCCCC" textLength="92.4" lengthAdjust="spacingAndGlyphs">gpt-oss:20b</text>
+<text x="291.2" y="316.5" fill="#CCCCCC" opacity=".6" textLength="75.6" lengthAdjust="spacingAndGlyphs">for 18.4s</text>
+<text x="14" y="336.5" fill="#CCCCCC" textLength="109.2" lengthAdjust="spacingAndGlyphs">3,120.0 tok/s</text>
+<text x="148.4" y="336.5" fill="#CCCCCC" textLength="201.6" lengthAdjust="spacingAndGlyphs">prompt 84,180 (0 reused)</text>
+<text x="375.2" y="336.5" fill="#CCCCCC" textLength="176.4" lengthAdjust="spacingAndGlyphs">output 0 of max 8,192</text>
+<text x="14" y="356.5" fill="#CCCCCC" opacity=".6" textLength="58.8" lengthAdjust="spacingAndGlyphs">context</text>
+<path fill="rgb(90,169,255)" d="M89.6 344h369.6v15H89.6z"/>
+<path fill="#CCCCCC" opacity=".18" d="M459.2 344h470.4v15H459.2z"/>
+<text x="946.4" y="356.5" fill="#CCCCCC" textLength="84" lengthAdjust="spacingAndGlyphs">56K / 128K</text>
+<text x="14" y="376.5" fill="#CCCCCC" opacity=".6" textLength="50.4" lengthAdjust="spacingAndGlyphs">prompt</text>
+<path fill="rgb(90,169,255)" d="M89.6 364h571.2v15H89.6z"/>
+<path fill="#CCCCCC" opacity=".18" d="M660.8 364h268.8v15H660.8z"/>
+<text x="946.4" y="376.5" fill="#CCCCCC" textLength="25.2" lengthAdjust="spacingAndGlyphs">68%</text>
+<text x="14" y="416.5" fill="#CCCCCC" font-weight="700" textLength="50.4" lengthAdjust="spacingAndGlyphs">Slot 3</text>
+<text x="81.2" y="416.5" fill="#CCCCCC" opacity=".6" textLength="33.6" lengthAdjust="spacingAndGlyphs">idle</text>
+<text x="182" y="416.5" fill="#CCCCCC" textLength="92.4" lengthAdjust="spacingAndGlyphs">gpt-oss:20b</text>
+<text x="14" y="436.5" fill="#CCCCCC" textLength="67.2" lengthAdjust="spacingAndGlyphs">-- tok/s</text>
+<text x="106.4" y="436.5" fill="#CCCCCC" textLength="176.4" lengthAdjust="spacingAndGlyphs">prompt -- (-- reused)</text>
+<text x="308" y="436.5" fill="#CCCCCC" textLength="75.6" lengthAdjust="spacingAndGlyphs">output --</text>
+<path fill="#CCCCCC" opacity=".18" d="M89.6 444h840v15H89.6z"/>
+<text x="14" y="456.5" fill="#CCCCCC" opacity=".6" textLength="58.8" lengthAdjust="spacingAndGlyphs">context</text>
+<text x="946.4" y="456.5" fill="#CCCCCC" textLength="75.6" lengthAdjust="spacingAndGlyphs">-- / 128K</text>
+<path fill="#CCCCCC" opacity=".18" d="M89.6 464h840v15H89.6z"/>
+<text x="14" y="476.5" fill="#CCCCCC" opacity=".6" textLength="50.4" lengthAdjust="spacingAndGlyphs">output</text>
+<text x="946.4" y="476.5" fill="#CCCCCC" textLength="16.8" lengthAdjust="spacingAndGlyphs">--</text>
+<text x="14" y="516.5" fill="#CCCCCC" font-weight="700" textLength="50.4" lengthAdjust="spacingAndGlyphs">Slot 0</text>
+<text x="81.2" y="516.5" fill="rgb(52,211,153)" textLength="84" lengthAdjust="spacingAndGlyphs">generating</text>
+<text x="182" y="516.5" fill="#CCCCCC" textLength="126" lengthAdjust="spacingAndGlyphs">qwen3-coder:30b</text>
+<text x="324.8" y="516.5" fill="#CCCCCC" opacity=".6" textLength="243.6" lengthAdjust="spacingAndGlyphs">for 54.6s, at most 1m27s more</text>
+<text x="14" y="536.5" fill="#CCCCCC" textLength="84" lengthAdjust="spacingAndGlyphs">58.2 tok/s</text>
+<text x="123.2" y="536.5" fill="#CCCCCC" textLength="243.6" lengthAdjust="spacingAndGlyphs">prompt 21,930 (18,432 reused)</text>
+<text x="392" y="536.5" fill="#CCCCCC" textLength="210" lengthAdjust="spacingAndGlyphs">output 3,105 of max 8,192</text>
+<text x="14" y="556.5" fill="#CCCCCC" opacity=".6" textLength="58.8" lengthAdjust="spacingAndGlyphs">context</text>
+<path fill="rgb(52,211,153)" d="M89.6 544h319.2v15H89.6z"/>
+<path fill="#CCCCCC" opacity=".18" d="M408.8 544h520.8v15H408.8z"/>
+<text x="946.4" y="556.5" fill="#CCCCCC" textLength="75.6" lengthAdjust="spacingAndGlyphs">24K / 64K</text>
+<text x="14" y="576.5" fill="#CCCCCC" opacity=".6" textLength="50.4" lengthAdjust="spacingAndGlyphs">output</text>
+<path fill="rgb(52,211,153)" d="M89.6 564h319.2v15H89.6z"/>
+<path fill="#CCCCCC" opacity=".18" d="M408.8 564h520.8v15H408.8z"/>
+<text x="946.4" y="576.5" fill="#CCCCCC" textLength="25.2" lengthAdjust="spacingAndGlyphs">38%</text>
+<text x="14" y="616.5" fill="#CCCCCC" font-weight="700" textLength="50.4" lengthAdjust="spacingAndGlyphs">Slot 1</text>
+<text x="81.2" y="616.5" fill="#CCCCCC" opacity=".6" textLength="33.6" lengthAdjust="spacingAndGlyphs">idle</text>
+<text x="182" y="616.5" fill="#CCCCCC" textLength="126" lengthAdjust="spacingAndGlyphs">qwen3-coder:30b</text>
+<text x="14" y="636.5" fill="#CCCCCC" textLength="67.2" lengthAdjust="spacingAndGlyphs">-- tok/s</text>
+<text x="106.4" y="636.5" fill="#CCCCCC" textLength="176.4" lengthAdjust="spacingAndGlyphs">prompt -- (-- reused)</text>
+<text x="308" y="636.5" fill="#CCCCCC" textLength="75.6" lengthAdjust="spacingAndGlyphs">output --</text>
+<path fill="#CCCCCC" opacity=".18" d="M89.6 644h840v15H89.6z"/>
+<text x="14" y="656.5" fill="#CCCCCC" opacity=".6" textLength="58.8" lengthAdjust="spacingAndGlyphs">context</text>
+<text x="946.4" y="656.5" fill="#CCCCCC" textLength="67.2" lengthAdjust="spacingAndGlyphs">-- / 64K</text>
+<path fill="#CCCCCC" opacity=".18" d="M89.6 664h840v15H89.6z"/>
+<text x="14" y="676.5" fill="#CCCCCC" opacity=".6" textLength="50.4" lengthAdjust="spacingAndGlyphs">output</text>
+<text x="946.4" y="676.5" fill="#CCCCCC" textLength="16.8" lengthAdjust="spacingAndGlyphs">--</text>
+<text x="14" y="736.5" fill="#CCCCCC" opacity=".6" textLength="75.6" lengthAdjust="spacingAndGlyphs">1-6 views</text>
+<text x="114.8" y="736.5" fill="#CCCCCC" opacity=".6" textLength="75.6" lengthAdjust="spacingAndGlyphs">↑↓ select</text>
+<text x="215.6" y="736.5" fill="#CCCCCC" opacity=".6" textLength="84" lengthAdjust="spacingAndGlyphs">Enter open</text>
+<text x="324.8" y="736.5" fill="#CCCCCC" opacity=".6" textLength="67.2" lengthAdjust="spacingAndGlyphs">/ filter</text>
+<text x="417.2" y="736.5" fill="#CCCCCC" opacity=".6" textLength="100.8" lengthAdjust="spacingAndGlyphs">Space freeze</text>
+<text x="543.2" y="736.5" fill="#CCCCCC" opacity=".6" textLength="50.4" lengthAdjust="spacingAndGlyphs">? help</text>
+<text x="618.8" y="736.5" fill="#CCCCCC" opacity=".6" textLength="50.4" lengthAdjust="spacingAndGlyphs">q quit</text>
+</svg>

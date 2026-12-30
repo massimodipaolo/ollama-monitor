@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { logo } from './logo.js';
 import { SCRIPT } from './script.js';
 import { STYLE } from './style.js';
 
@@ -18,12 +19,12 @@ export const PAGE = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ollama monitor</title>
-<link rel="icon" href="data:,">
+<link rel="icon" href="data:image/svg+xml,${encodeURIComponent(logo(''))}">
 <style>${STYLE}</style>
 </head>
 <body>
 <header>
-  <h1>Ollama monitor</h1>
+  ${logo('width="32" height="32" aria-hidden="true"')}  <h1>Ollama monitor</h1>
   <span id="where" class="muted grow"></span>
   <span id="state" class="badge" hidden></span>
   <span id="live" class="badge">Connecting</span>

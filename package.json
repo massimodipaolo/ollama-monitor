@@ -18,7 +18,11 @@
     "start": "node dist/cli.js",
     "serve": "node dist/cli.js serve",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "deps:update": "pnpm update --latest && pnpm typecheck && pnpm build && pnpm test:coverage && pnpm audit",
+    "screenshots": "tsx scripts/screenshots.tsx",
+    "prepare": "git config core.hooksPath .githooks || exit 0"
   },
   "dependencies": {
     "ink": "^8.0.0",
@@ -27,8 +31,9 @@
   "devDependencies": {
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
+    "@vitest/coverage-v8": "^5.1.2",
     "ink-testing-library": "^4.0.0",
-    "tsx": "^4.23.16",
+    "tsx": "^4.23.18",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   },

@@ -1,6 +1,6 @@
 import { renderToString } from 'ink';
 import { render } from 'ink-testing-library';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Source } from '../src/source.js';
 import type { Snapshot } from '../src/types.js';
 import { parseShow } from '../src/collect/ollama.js';
@@ -86,6 +86,84 @@ describe('Screen', () => {
   });
 });
 
+describe('Themes', () => {
+  const luminance = (hex: string) => {
+    const [r, g, b] = [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+  };
+  const contrast = (a: string, b: string) => {
+    const [dark, light] = [luminance(a), luminance(b)].sort((x, y) => x - y);
+    return (light! + 0.05) / (dark! + 0.05);
+  };
+
+  it.each(THEMES)('$name is readable on its background', ({ name, accent, badge, ink, live, reading, warn, error }) => {
+    const ground = name === 'light' ? '#FFFFFF' : '#0C0C0C';
+    for (const color of [accent, live, reading, warn, error]) if (color) expect([color, contrast(color, ground) >= 4]).toEqual([color, true]);
+    expect(contrast(ink, badge)).toBeGreaterThan(4.5);
+  });
+});
+
+describe('Logo', () => {
+  const own = Object.getOwnPropertyDescriptor(process.stdout, 'getColorDepth');
+  const colors = (depth: number) => Object.defineProperty(process.stdout, 'getColorDepth', { value: () => depth, configurable: true });
+  afterEach(() => void (own ? Object.defineProperty(process.stdout, 'getColorDepth', own) : Reflect.deleteProperty(process.stdout, 'getColorDepth')));
+  const drawn = (over: Parameters<typeof screen>[0]) => screen(over).split('\n').filter((line) => /[▀▄]/.test(line)).length;
+
+  it('is in the title of every view, in five characters', () => {
+    expect(screen({ view: 4 })).toMatch(/^ \^•>•\^ OLLAMA MONITOR /);
+  });
+
+  it('fills the screen until the first reading, whole at any height or not at all', () => {
+    colors(24);
+    for (const height of [16, 17, 24, 25, 50]) {
+      const text = screen({ snapshot: null, height });
+      expect([height, drawn({ snapshot: null, height })]).toEqual([height, height < 17 ? 0 : 10]);
+      expect(text).toContain('Connecting…');
+      expect(text.split('\n').length).toBeLessThanOrEqual(height);
+    }
+    const failed = screen({ snapshot: null, error: 'connection refused' });
+    expect(failed).toContain('ollama-monitor');
+    expect(failed).toContain('connection refused. Retrying.');
+  });
+
+  it('stays for a second when the first reading comes at once, or until a key', async () => {
+    colors(24);
+    const source: Source = {
+      label: 'test',
+      start(listener) {
+        listener({ snapshot: sample, error: null });
+        return () => {};
+      },
+    };
+    const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+    const [waiting, hurried] = [openApp(source), openApp(source)];
+    await wait(100);
+    expect(waiting.lastFrame()).toContain('Connecting…');
+    expect(waiting.lastFrame()).toContain('▀');
+    hurried.stdin.write('3');
+    await wait(600);
+    expect(hurried.lastFrame()).toContain('Finished generations (30)');
+    expect(waiting.lastFrame()).toContain('Connecting…');
+    await vi.waitFor(() => expect(waiting.lastFrame()).toContain('3 / 4 slots busy'), { timeout: 2000 });
+    waiting.unmount();
+    hurried.unmount();
+  });
+
+  it('is under the help when there is room, never over it', () => {
+    colors(24);
+    for (const [width, height] of [[80, 24], [80, 28], [80, 40], [110, 26], [140, 50]] as const) {
+      expect([0, 10]).toContain(drawn({ help: true, width, height }));
+      expect(screen({ help: true, width, height }).replace(/\s+/g, ' ')).toContain('the context needs some more on top.');
+    }
+    expect(drawn({ help: true, height: 40 })).toBe(10);
+  });
+
+  it('is left out where there are few colours', () => {
+    colors(4);
+    expect(drawn({ snapshot: null, height: 40 }) + drawn({ help: true, height: 50 })).toBe(0);
+  });
+});
+
 describe('Details', () => {
   const model = { detail: null, error: null };
   const opened = (view: number, index: number, over = {}) => {
@@ -132,6 +210,13 @@ describe('Details', () => {
   });
 });
 
+/** The testing library's terminal has no height, and Ink then takes that of the window the tests run in. */
+const openApp = (source: Source) => {
+  const app = render(<App source={source} />);
+  Object.assign(app.stdout, { rows: 24 }).emit('resize');
+  return app;
+};
+
 describe('App', () => {
   it('selects, opens and closes rows, and stays on a row when new ones come in', async () => {
     let push: (snapshot: Snapshot) => void = () => {};
@@ -144,7 +229,7 @@ describe('App', () => {
         return () => {};
       },
     };
-    const app = render(<App source={source} />);
+    const app = openApp(source);
     const type = async (...keys: string[]) => {
       for (const key of keys) {
         app.stdin.write(key);
@@ -181,7 +266,7 @@ describe('App', () => {
       },
     };
     const tick = () => new Promise((resolve) => setTimeout(resolve, 60));
-    const app = render(<App source={source} />);
+    const app = openApp(source);
     await tick();
     expect(app.lastFrame()).toContain('[1 Overview]');
     app.stdin.write('3');

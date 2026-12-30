@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import type { NetworkInterfaceInfo } from 'node:os';
@@ -6,6 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AvailableModels, parseShow } from '../src/collect/ollama.js';
 import { createMonitorServer, isLoopback, monitorUrls, signedInLink } from '../src/server.js';
 import { readRemote, remoteSource } from '../src/source.js';
+import { logo } from '../src/web/logo.js';
 import { PAGE } from '../src/web/page.js';
 import { SCRIPT } from '../src/web/script.js';
 import { sample } from './sample.js';
@@ -63,6 +65,13 @@ describe('monitor over HTTP', () => {
       expect(policy).toContain(`${tag}-src 'sha256-${createHash('sha256').update(inline).digest('base64')}'`);
     }
     expect((await fetch(`${url}/`, { method: 'POST' })).status).toBe(405);
+  });
+
+  it('shows the logo in the page and its tab, the same as in the README', () => {
+    expect(PAGE).toMatch(/<header>\s*<svg [^>]*aria-hidden="true"/);
+    const icon = /<link rel="icon" href="data:image\/svg\+xml,([^"]+)">/.exec(PAGE)![1]!;
+    expect(decodeURIComponent(icon)).toBe(logo(''));
+    expect(readFileSync(new URL('../assets/logo.svg', import.meta.url), 'utf8')).toBe(logo('role="img" aria-label="ollama-monitor"'));
   });
 
   it('has every element its script fills in', () => {

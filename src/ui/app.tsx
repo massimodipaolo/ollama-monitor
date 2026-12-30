@@ -4,6 +4,7 @@ import type { Source, Update } from '../source.js';
 import type { Snapshot } from '../types.js';
 import { clean, fit } from './format.js';
 import { Detail, detailLines, detailRoom, type ModelState } from './details.js';
+import { FACE, hasSplash, Logo, LOGO_HEIGHT, manyColors, Splash } from './logo.js';
 import { LOGS_VIEW, sectionsOf, type Row } from './rows.js';
 import { Hardware, Logs, Models, overallState, Overview, Requests, Slots, type ViewProps } from './views.js';
 import { THEMES, type Theme } from './widgets.js';
@@ -20,13 +21,17 @@ export const VIEWS: { name: string; View: (props: ViewProps) => React.ReactNode 
 /** A plain Ollama is only asked every five seconds. */
 const STALE_MS = { full: 6000, basic: 15_000 };
 
+/** The first reading of a local Ollama comes at once: without this the logo would only flash by. */
+const INTRO_MS = 1000;
+const CONNECTING = 'Connecting…';
+
 const HELP = [
   '1-6, Tab, ←/→   change view',
   '↑/↓, j/k, PgUp/PgDn, Home, End   select   n   next table in the view',
   'Enter   open the selected row   Esc   back',
   '/   filter requests, slots, models and logs   Esc clears it',
   'e   in Logs: warnings and errors only, with how often each was logged',
-  'Space   freeze the screen   t   light or dark theme   q   quit',
+  'Space   freeze the screen   t   next theme   q   quit',
   '',
   'Stopped = the task was cancelled before it ended on its own, usually because the client went away.',
   'Waiting or idle = connections beyond the busy slots. Ollama does not say which of them are queued.',
@@ -53,6 +58,11 @@ export interface ScreenProps {
   help: boolean;
 }
 
+/** Rows the help takes, with its long lines wrapped. */
+const helpRows = (width: number) => HELP.reduce((rows, line) => rows + Math.max(1, Math.ceil(line.length / (width - 10))), 0);
+
+const TITLE = ` ${FACE} OLLAMA MONITOR `;
+
 /** Rows left for the view under the header, and above the key line. */
 const bodyHeight = (height: number, filterLine: boolean, errorLine: boolean) => Math.max(3, height - 4 - (filterLine ? 1 : 0) - (errorLine ? 1 : 0));
 const screenWidth = (width: number) => Math.min(width, 140);
@@ -65,18 +75,19 @@ export function Screen(props: ScreenProps) {
   const state = snapshot && !error ? overallState(snapshot) : null;
   const models = snapshot?.models.map((model) => model.name).join(', ') ?? '';
   const right = `${state ? `● ${state}   ` : ''}[${marker}]`;
-  const room = Math.max(0, width - 'OLLAMA MONITOR  '.length - right.length - 2);
+  const room = Math.max(0, width - TITLE.length - 2 - right.length - 2);
   const { View } = VIEWS[view]!;
   const filterLine = typing || filter !== '';
   const body = bodyHeight(height, filterLine, Boolean(error && snapshot));
   return (
     <Box flexDirection="column" width={width} height={height} overflow="hidden">
       <Text wrap="truncate">
-        <Text bold color={theme.accent}>{'OLLAMA MONITOR  '}</Text>
+        <Text bold color={theme.ink} backgroundColor={theme.badge}>{TITLE}</Text>
+        {'  '}
         <Text bold>{fit(`${label}${models ? `   ${models}` : ''}`, room)}</Text>
         {'  '}
-        <Text color={state === 'Error' ? theme.error : state === 'Reading' ? theme.reading : theme.accent}>{state ? `● ${state}   ` : ''}</Text>
-        <Text bold color={marker === 'LIVE' ? theme.accent : theme.warn}>{`[${marker}]`}</Text>
+        <Text color={state === 'Error' ? theme.error : state === 'Reading' ? theme.reading : theme.live}>{state ? `● ${state}   ` : ''}</Text>
+        <Text bold color={marker === 'LIVE' ? theme.live : theme.warn}>{`[${marker}]`}</Text>
       </Text>
       <Text wrap="truncate">
         {VIEWS.map(({ name }, index) =>
@@ -87,13 +98,16 @@ export function Screen(props: ScreenProps) {
       {error && snapshot && <Text color={theme.error} wrap="truncate">{`! ${error}. Showing the last reading, retrying.`}</Text>}
       <Box flexDirection="column" height={body} overflow="hidden">
         {help ? (
-          HELP.map((line, index) => <Text key={index}>{line || ' '}</Text>)
+          <>
+            {HELP.map((line, index) => <Text key={index}>{line || ' '}</Text>)}
+            {body > helpRows(width) + LOGO_HEIGHT && manyColors() && <Box marginTop={1}><Logo /></Box>}
+          </>
         ) : snapshot && detail ? (
           <Detail {...detail} snapshot={snapshot} theme={theme} width={width} height={body} />
         ) : snapshot ? (
           <View snapshot={snapshot} theme={theme} width={width} height={body} filter={filter} selected={selected} problemsOnly={problemsOnly} />
         ) : (
-          <Text color={error ? theme.error : undefined}>{error ? `${error}. Retrying.` : 'Connecting…'}</Text>
+          <Splash width={width} height={body} text={error ? `${error}. Retrying.` : CONNECTING} color={error ? theme.error : undefined} />
         )}
       </Box>
       {filterLine && <Text wrap="truncate"><Text color={theme.accent}>{'filter: '}</Text>{filter}{typing ? '▏' : ''}</Text>}
@@ -107,14 +121,15 @@ export function Screen(props: ScreenProps) {
 const TOP = { key: null, index: 0 };
 const NO_MODEL: ModelState = { detail: null, error: null };
 
-export function App({ source }: { source: Source }) {
+export function App({ source, theme: first = THEMES[0]! }: { source: Source; theme?: Theme }) {
   const { exit } = useApp();
   const { columns, rows } = useWindowSize();
   const [update, setUpdate] = useState<Update>({ snapshot: null, error: null });
+  const [intro, setIntro] = useState(true);
   const [stale, setStale] = useState(false);
   const [frozen, setFrozen] = useState(false);
   const [view, setView] = useState(0);
-  const [theme, setTheme] = useState(0);
+  const [theme, setTheme] = useState(first);
   const [filter, setFilter] = useState('');
   const [typing, setTyping] = useState(false);
   // The key is null while the selection was not moved: it then stays on the first row, whatever comes in there.
@@ -146,6 +161,11 @@ export function App({ source }: { source: Source }) {
   useEffect(() => {
     const timer = setInterval(() => setStale(Date.now() - receivedAt.current > STALE_MS[mode.current]), 1000);
     return () => clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setIntro(false), INTRO_MS);
+    return () => clearTimeout(timer);
   }, []);
 
   const { snapshot } = update;
@@ -208,6 +228,7 @@ export function App({ source }: { source: Source }) {
   };
 
   useInput((input, key) => {
+    setIntro(false); // whoever presses a key does not want to wait
     if (typing) {
       if (key.return) setTyping(false);
       else if (key.escape) {
@@ -241,7 +262,7 @@ export function App({ source }: { source: Source }) {
     } else if (input === ' ') {
       frozenRef.current = !frozenRef.current;
       setFrozen(frozenRef.current);
-    } else if (input === 't') setTheme((current) => (current + 1) % THEMES.length);
+    } else if (input === 't') setTheme((current) => THEMES[(THEMES.indexOf(current) + 1) % THEMES.length]!);
     else if (input === '?') setHelp((open) => !open);
     else if (key.escape) {
       // One step back at a time.
@@ -257,11 +278,12 @@ export function App({ source }: { source: Source }) {
   return (
     <Screen
       {...update}
+      snapshot={intro && hasSplash(screenWidth(columns), bodyHeight(Math.max(8, rows - 1), false, false), CONNECTING) ? null : snapshot}
       stale={stale}
       frozen={frozen}
       label={source.label}
       view={view}
-      theme={THEMES[theme]!}
+      theme={theme}
       width={columns}
       height={Math.max(8, rows - 1)}
       filter={filter}

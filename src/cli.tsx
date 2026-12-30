@@ -7,6 +7,7 @@ import { Collector } from './collect/collector.js';
 import { createMonitorServer, isLoopback, monitorUrls, signedInLink } from './server.js';
 import { localSource, readRemote, remoteSource } from './source.js';
 import { App } from './ui/app.js';
+import { THEMES } from './ui/widgets.js';
 
 const USAGE = `ollama-monitor: live terminal monitor for Ollama (read-only)
 
@@ -21,6 +22,8 @@ Options
   --host <address>   serve: address to listen on (default 0.0.0.0, every interface;
                      127.0.0.1 keeps it on this machine)
   --port <number>    serve: port to listen on (default 11435)
+  --theme <name>     colours of the terminal monitor: ollama (default), violet,
+                     or light for light terminals; the t key changes them too
   --json             print one reading as JSON and exit
   -h, --help         show this help
 
@@ -50,6 +53,7 @@ function readArgs() {
         unit: { type: 'string', default: 'ollama' },
         host: { type: 'string', default: '0.0.0.0' },
         port: { type: 'string', default: '11435' },
+        theme: { type: 'string', default: THEMES[0]!.name },
         json: { type: 'boolean', default: false },
         help: { type: 'boolean', short: 'h', default: false },
       },
@@ -62,6 +66,7 @@ function readArgs() {
 const { values, positionals } = readArgs();
 const token = process.env.OLLAMA_MONITOR_TOKEN || undefined;
 const options = { ollamaUrl: httpUrl(values.ollama), unit: values.unit };
+const theme = THEMES.find(({ name }) => name === values.theme) ?? fail(`not a theme: ${values.theme} (there are ${THEMES.map(({ name }) => name).join(', ')})`);
 const [target, ...extra] = positionals;
 
 if (values.help) {
@@ -76,7 +81,7 @@ if (values.help) {
   if (!process.stdin.isTTY || !process.stdout.isTTY) fail('the monitor needs a terminal; use --json for scripts');
   if (!target) requireLinux();
   const source = target ? remoteSource(httpUrl(target), token) : localSource(options);
-  const app = render(<App source={source} />, { alternateScreen: true, incrementalRendering: true });
+  const app = render(<App source={source} theme={theme} />, { alternateScreen: true, incrementalRendering: true });
   await app.waitUntilExit();
   process.exit(0);
 }

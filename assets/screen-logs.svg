@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1136.8 612" width="1136.8" height="612" role="img" aria-label="ollama-monitor, Logs view with sample data" font-family="ui-monospace,'Cascadia Mono',Menlo,Consolas,'DejaVu Sans Mono',monospace" font-size="14">
+<rect width="1136.8" height="612" rx="10" fill="#0C0C0C"/>
+<path fill="#1F1F1F" d="M0 34V10a10 10 0 0 1 10-10H1126.8a10 10 0 0 1 10 10V34z"/>
+<circle cx="20" cy="17" r="6" fill="#FF5F57"/><circle cx="40" cy="17" r="6" fill="#FEBC2E"/><circle cx="60" cy="17" r="6" fill="#28C840"/>
+<text x="568.4" y="22" text-anchor="middle" font-size="12.5" fill="#CCCCCC" opacity=".7">ollama-monitor</text>
+<path fill="rgb(228,228,231)" d="M14 42h185v20H14z"/>
+<text x="22.4" y="56.5" fill="rgb(12,12,12)" font-weight="700" textLength="168" lengthAdjust="spacingAndGlyphs">^•&gt;•^ OLLAMA MONITOR</text>
+<text x="215.6" y="56.5" fill="#CCCCCC" font-weight="700" textLength="235.2" lengthAdjust="spacingAndGlyphs">local http://127.0.0.1:11434</text>
+<text x="476" y="56.5" fill="#CCCCCC" font-weight="700" textLength="235.2" lengthAdjust="spacingAndGlyphs">gpt-oss:20b, qwen3-coder:30b</text>
+<text x="946.4" y="56.5" fill="rgb(52,211,153)" textLength="100.8" lengthAdjust="spacingAndGlyphs">● Generating</text>
+<text x="1072.4" y="56.5" fill="rgb(52,211,153)" font-weight="700" textLength="50.4" lengthAdjust="spacingAndGlyphs">[LIVE]</text>
+<text x="14" y="76.5" fill="#CCCCCC" textLength="84" lengthAdjust="spacingAndGlyphs">1 Overview</text>
+<text x="114.8" y="76.5" fill="#CCCCCC" textLength="58.8" lengthAdjust="spacingAndGlyphs">2 Slots</text>
+<text x="190.4" y="76.5" fill="#CCCCCC" textLength="84" lengthAdjust="spacingAndGlyphs">3 Requests</text>
+<text x="291.2" y="76.5" fill="#CCCCCC" textLength="67.2" lengthAdjust="spacingAndGlyphs">4 Models</text>
+<text x="375.2" y="76.5" fill="#CCCCCC" textLength="84" lengthAdjust="spacingAndGlyphs">5 Hardware</text>
+<text x="476" y="76.5" fill="#CCCCCC" font-weight="700" textLength="67.2" lengthAdjust="spacingAndGlyphs">[6 Logs]</text>
+<path fill="none" stroke="#CCCCCC" opacity=".6" d="M14 82m0 10h1108.8"/>
+<text x="14" y="116.5" fill="#CCCCCC" font-weight="700" textLength="134.4" lengthAdjust="spacingAndGlyphs">Ollama log (200)</text>
+<text x="173.6" y="116.5" fill="#CCCCCC" opacity=".6" textLength="8.4" lengthAdjust="spacingAndGlyphs">e</text>
+<text x="198.8" y="116.5" fill="#CCCCCC" opacity=".6" textLength="201.6" lengthAdjust="spacingAndGlyphs">warnings and errors only</text>
+<text x="14" y="136.5" fill="#CCCCCC" opacity=".6" textLength="67.2" lengthAdjust="spacingAndGlyphs">14:29:31</text>
+<text x="98" y="136.5" fill="#CCCCCC" textLength="176.4" lengthAdjust="spacingAndGlyphs">slot print_timing: id</text>
+<text x="291.2" y="136.5" fill="#CCCCCC" textLength="126" lengthAdjust="spacingAndGlyphs">1 | task 9106 |</text>
+<text x="467.6" y="136.5" fill="#CCCCCC" textLength="151.2" lengthAdjust="spacingAndGlyphs">prompt eval time =</text>
+<text x="660.8" y="136.5" fill="#CCCCCC" textLength="92.4" lengthAdjust="spacingAndGlyphs">551.24 ms /</text>
+<text x="770" y="136.5" fill="#CCCCCC" textLength="109.2" lengthAdjust="spacingAndGlyphs">1614 tokens (</text>
+<text x="912.8" y="136.5" fill="#CCCCCC" textLength="151.2" lengthAdjust="spacingAndGlyphs">0.34 ms per token,</text>
+<text x="1080.8" y="136.5" fill="#CCCCCC" textLength="42" lengthAdjust="spacingAndGlyphs">2927…</text>
+<text x="14" y="156.5" fill="#CCCCCC" opacity=".6" textLength="67.2" lengthAdjust="spacingAndGlyphs">14:29:31</text>
+<text x="98" y="156.5" fill="#CCCCCC" textLength="176.4" lengthAdjust="spacingAndGlyphs">slot print_timing: id</text>
+<text x="291.2" y="156.5" fill="#CCCCCC" textLength="126" lengthAdjust="spacingAndGlyphs">1 | task 9106 |</text>
+<text x="526.4" y="156.5" fill="#CCCCCC" textLength="92.4" lengthAdjust="spacingAndGlyphs">eval time =</text>
+<text x="644" y="156.5" fill="#CCCCCC" textLength="109.2" lengthAdjust="spacingAndGlyphs">30767.83 ms /</text>
+<text x="770" y="156.5" fill="#CCCCCC" textLength="109.2" lengthAdjust="spacingAndGlyphs">2388 tokens (</text>
+<text x="904.4" y="156.5" fill="#CCCCCC" textLength="159.6" lengthAdjust="spacingAndGlyphs">12.88 ms per token,</text>
+<text x="1097.6" y="156.5" fill="#CCCCCC" textLength="25.2" lengthAdjust="spacingAndGlyphs">77…</text>
+<text x="14" y="176.5" fill="#CCCCCC" opacity=".6" textLength="67.2" lengthAdjust="spacingAndGlyphs">14:29:31</text>
+<text x="98" y="176.5" fill="#CCCCCC" textLength="33.6" lengthAdjust="spacingAndGlyphs">slot</text>
+<text x="182" y="176.5" fill="#CCCCCC" textLength="92.4" lengthAdjust="spacingAndGlyphs">release: id</text>
+<text x="291.2" y="176.5" fill="#CCCCCC" textLength="529.2" lengthAdjust="spacingAndGlyphs">1 | task 9106 | stop processing: n_tokens = 4349, truncated = 0</text>
+<text x="14" y="196.5" fill="#CCCCCC" opacity=".6" textLength="67.2" lengthAdjust="spacingAndGlyphs">14:29:31</text>
+<text x="98" y="196.5" fill="#CCCCCC" textLength="294" lengthAdjust="spacingAndGlyphs">[GIN] 2026/12/15 - 14:29:31 | 200 |</text>
+<text x="459.2" y="196.5" fill="#CCCCCC" textLength="58.8" lengthAdjust="spacingAndGlyphs">31.4s |</text>
+<text x="568.4" y="196.5" fill="#CCCCCC" textLength="142.8" lengthAdjust="spacingAndGlyphs">192.0.2.21 | POST</text>
+<text x="753.2" y="196.5" fill="#CCCCCC" textLength="184.8" lengthAdjust="spacingAndGlyphs">&quot;/v1/chat/completions&quot;</text>
+<text x="14" y="216.5" fill="#CCCCCC" opacity=".6" textLength="67.2" lengthAdjust="spacingAndGlyphs">14:29:47</text>
+<text x="98" y="216.5" fill="#CCCCCC" textLength="176.4" lengthAdjust="spacingAndGlyphs">slot launch_slot_: id</text>
+<text x="291.2" y="216.5" fill="#CCCCCC" textLength="378" lengthAdjust="spacingAndGlyphs">3 | task 9112 | processing task, is_child = 0</text>
+<text x="14" y="236.5" fill="#CCCCCC" opacity=".6" textLength="67.2" lengthAdjust="spacingAndGlyphs">14:29:59</text>
+<text x="98" y="236.5" fill="#CCCCCC" textLength="25.2" lengthAdjust="spacingAndGlyphs">srv</text>
+<text x="207.2" y="236.5" fill="#CCCCCC" textLength="277.2" lengthAdjust="spacingAndGlyphs">stop: cancel task, id_task = 9112</text>
+<text x="14" y="256.5" fill="#CCCCCC" opacity=".6" textLength="67.2" lengthAdjust="spacingAndGlyphs">14:29:59</text>
+<text x="98" y="256.5" fill="#CCCCCC" textLength="33.6" lengthAdjust="spacingAndGlyphs">slot</text>
+<text x="182" y="256.5" fill="#CCCCCC" textLength="92.4" lengthAdjust="spacingAndGlyphs">release: id</text>
+<text x="291.2" y="256.5" fill="#CCCCCC" textLength="537.6" lengthAdjust="spacingAndGlyphs">3 | task 9112 | stop processing: n_tokens = 15751, truncated = 0</text>
+<text x="14" y="276.5" fill="#CCCCCC" opacity=".6" textLength="67.2" lengthAdjust="spacingAndGlyphs">14:29:59</text>
+<text x="98" y="276.5" fill="#CCCCCC" textLength="294" lengthAdjust="spacingAndGlyphs">[GIN] 2026/12/15 - 14:29:59 | 200 |</text>
+<text x="459.2" y="276.5" fill="#CCCCCC" textLength="58.8" lengthAdjust="spacingAndGlyphs">11.6s |</text>
+<text x="576.8" y="276.5" fill="#CCCCCC" textLength="134.4" lengthAdjust="spacingAndGlyphs">127.0.0.1 | POST</text>
+<text x="753.2" y="276.5" fill="#CCCCCC" textLength="184.8" lengthAdjust="spacingAndGlyphs">&quot;/v1/chat/completions&quot;</text>
+<text x="14" y="296.5" fill="#CCCCCC" opacity=".6" textLength="67.2" lengthAdjust="spacingAndGlyphs">14:31:00</text>
+<text x="98" y="296.5" fill="#CCCCCC" textLength="176.4" lengthAdjust="spacingAndGlyphs">slot launch_slot_: id</text>
+<text x="291.2" y="296.5" fill="#CCCCCC" textLength="378" lengthAdjust="spacingAndGlyphs">2 | task 9116 | processing task, is_child = 0</text>
+<text x="14" y="316.5" fill="#CCCCCC" opacity=".6" textLength="67.2" lengthAdjust="spacingAndGlyphs">14:31:15</text>
+<text x="98" y="316.5" fill="#CCCCCC" textLength="176.4" lengthAdjust="spacingAndGlyphs">slot launch_slot_: id</text>
+<text x="291.2" y="316.5" fill="#CCCCCC" textLength="378" lengthAdjust="spacingAndGlyphs">0 | task 2214 | processing task, is_child = 0</text>
+<text x="14" y="336.5" fill="rgb(245,197,107)" opacity=".6" textLength="67.2" lengthAdjust="spacingAndGlyphs">14:31:29</text>
+<text x="98" y="336.5" fill="rgb(245,197,107)" textLength="865.2" lengthAdjust="spacingAndGlyphs">level=WARN source=runner.go:153 msg=&quot;truncating input prompt&quot; limit=65536 prompt=71204 keep=4 new=65536</text>
+<text x="14" y="356.5" fill="#CCCCCC" opacity=".6" textLength="67.2" lengthAdjust="spacingAndGlyphs">14:31:33</text>
+<text x="98" y="356.5" fill="#CCCCCC" textLength="176.4" lengthAdjust="spacingAndGlyphs">slot launch_slot_: id</text>
+<text x="291.2" y="356.5" fill="#CCCCCC" textLength="378" lengthAdjust="spacingAndGlyphs">3 | task 9119 | processing task, is_child = 0</text>
+<text x="14" y="376.5" fill="#CCCCCC" opacity=".6" textLength="67.2" lengthAdjust="spacingAndGlyphs">14:31:41</text>
+<text x="98" y="376.5" fill="#CCCCCC" textLength="176.4" lengthAdjust="spacingAndGlyphs">slot launch_slot_: id</text>
+<text x="291.2" y="376.5" fill="#CCCCCC" textLength="378" lengthAdjust="spacingAndGlyphs">0 | task 9120 | processing task, is_child = 0</text>
+<text x="14" y="396.5" fill="#CCCCCC" opacity=".6" textLength="67.2" lengthAdjust="spacingAndGlyphs">14:31:44</text>
+<text x="98" y="396.5" fill="#CCCCCC" textLength="176.4" lengthAdjust="spacingAndGlyphs">slot print_timing: id</text>
+<text x="291.2" y="396.5" fill="#CCCCCC" textLength="126" lengthAdjust="spacingAndGlyphs">2 | task 9116 |</text>
+<text x="467.6" y="396.5" fill="#CCCCCC" textLength="151.2" lengthAdjust="spacingAndGlyphs">prompt eval time =</text>
+<text x="652.4" y="396.5" fill="#CCCCCC" textLength="226.8" lengthAdjust="spacingAndGlyphs">6776.48 ms / 21773 tokens (</text>
+<text x="912.8" y="396.5" fill="#CCCCCC" textLength="151.2" lengthAdjust="spacingAndGlyphs">0.31 ms per token,</text>
+<text x="1080.8" y="396.5" fill="#CCCCCC" textLength="42" lengthAdjust="spacingAndGlyphs">3213…</text>
+<text x="14" y="416.5" fill="#CCCCCC" opacity=".6" textLength="67.2" lengthAdjust="spacingAndGlyphs">14:31:44</text>
+<text x="98" y="416.5" fill="#CCCCCC" textLength="176.4" lengthAdjust="spacingAndGlyphs">slot print_timing: id</text>
+<text x="291.2" y="416.5" fill="#CCCCCC" textLength="126" lengthAdjust="spacingAndGlyphs">2 | task 9116 |</text>
+<text x="526.4" y="416.5" fill="#CCCCCC" textLength="92.4" lengthAdjust="spacingAndGlyphs">eval time =</text>
+<text x="644" y="416.5" fill="#CCCCCC" textLength="109.2" lengthAdjust="spacingAndGlyphs">36892.77 ms /</text>
+<text x="770" y="416.5" fill="#CCCCCC" textLength="109.2" lengthAdjust="spacingAndGlyphs">2515 tokens (</text>
+<text x="904.4" y="416.5" fill="#CCCCCC" textLength="159.6" lengthAdjust="spacingAndGlyphs">14.67 ms per token,</text>
+<text x="1097.6" y="416.5" fill="#CCCCCC" textLength="25.2" lengthAdjust="spacingAndGlyphs">68…</text>
+<text x="14" y="436.5" fill="#CCCCCC" opacity=".6" textLength="67.2" lengthAdjust="spacingAndGlyphs">14:31:44</text>
+<text x="98" y="436.5" fill="#CCCCCC" textLength="33.6" lengthAdjust="spacingAndGlyphs">slot</text>
+<text x="182" y="436.5" fill="#CCCCCC" textLength="92.4" lengthAdjust="spacingAndGlyphs">release: id</text>
+<text x="291.2" y="436.5" fill="#CCCCCC" textLength="537.6" lengthAdjust="spacingAndGlyphs">2 | task 9116 | stop processing: n_tokens = 27335, truncated = 0</text>
+<text x="14" y="456.5" fill="#CCCCCC" opacity=".6" textLength="67.2" lengthAdjust="spacingAndGlyphs">14:31:44</text>
+<text x="98" y="456.5" fill="#CCCCCC" textLength="294" lengthAdjust="spacingAndGlyphs">[GIN] 2026/12/15 - 14:31:44 | 200 |</text>
+<text x="459.2" y="456.5" fill="#CCCCCC" textLength="58.8" lengthAdjust="spacingAndGlyphs">43.7s |</text>
+<text x="568.4" y="456.5" fill="#CCCCCC" textLength="142.8" lengthAdjust="spacingAndGlyphs">192.0.2.34 | POST</text>
+<text x="753.2" y="456.5" fill="#CCCCCC" textLength="184.8" lengthAdjust="spacingAndGlyphs">&quot;/v1/chat/completions&quot;</text>
+<text x="14" y="476.5" fill="#CCCCCC" opacity=".6" textLength="67.2" lengthAdjust="spacingAndGlyphs">14:31:51</text>
+<text x="98" y="476.5" fill="#CCCCCC" textLength="176.4" lengthAdjust="spacingAndGlyphs">slot launch_slot_: id</text>
+<text x="291.2" y="476.5" fill="#CCCCCC" textLength="378" lengthAdjust="spacingAndGlyphs">2 | task 9131 | processing task, is_child = 0</text>
+<text x="14" y="496.5" fill="#CCCCCC" opacity=".6" textLength="67.2" lengthAdjust="spacingAndGlyphs">14:32:02</text>
+<text x="98" y="496.5" fill="#CCCCCC" textLength="176.4" lengthAdjust="spacingAndGlyphs">slot launch_slot_: id</text>
+<text x="291.2" y="496.5" fill="#CCCCCC" textLength="378" lengthAdjust="spacingAndGlyphs">1 | task 9134 | processing task, is_child = 0</text>
+<text x="14" y="516.5" fill="#CCCCCC" opacity=".6" textLength="67.2" lengthAdjust="spacingAndGlyphs">14:32:02</text>
+<text x="98" y="516.5" fill="#CCCCCC" textLength="176.4" lengthAdjust="spacingAndGlyphs">slot print_timing: id</text>
+<text x="291.2" y="516.5" fill="#CCCCCC" textLength="126" lengthAdjust="spacingAndGlyphs">3 | task 9119 |</text>
+<text x="467.6" y="516.5" fill="#CCCCCC" textLength="151.2" lengthAdjust="spacingAndGlyphs">prompt eval time =</text>
+<text x="652.4" y="516.5" fill="#CCCCCC" textLength="100.8" lengthAdjust="spacingAndGlyphs">2414.18 ms /</text>
+<text x="770" y="516.5" fill="#CCCCCC" textLength="109.2" lengthAdjust="spacingAndGlyphs">7445 tokens (</text>
+<text x="912.8" y="516.5" fill="#CCCCCC" textLength="151.2" lengthAdjust="spacingAndGlyphs">0.32 ms per token,</text>
+<text x="1080.8" y="516.5" fill="#CCCCCC" textLength="42" lengthAdjust="spacingAndGlyphs">3083…</text>
+<text x="14" y="536.5" fill="#CCCCCC" opacity=".6" textLength="67.2" lengthAdjust="spacingAndGlyphs">14:32:02</text>
+<text x="98" y="536.5" fill="#CCCCCC" textLength="176.4" lengthAdjust="spacingAndGlyphs">slot print_timing: id</text>
+<text x="291.2" y="536.5" fill="#CCCCCC" textLength="126" lengthAdjust="spacingAndGlyphs">3 | task 9119 |</text>
+<text x="526.4" y="536.5" fill="#CCCCCC" textLength="92.4" lengthAdjust="spacingAndGlyphs">eval time =</text>
+<text x="644" y="536.5" fill="#CCCCCC" textLength="109.2" lengthAdjust="spacingAndGlyphs">27427.58 ms /</text>
+<text x="770" y="536.5" fill="#CCCCCC" textLength="109.2" lengthAdjust="spacingAndGlyphs">2044 tokens (</text>
+<text x="904.4" y="536.5" fill="#CCCCCC" textLength="159.6" lengthAdjust="spacingAndGlyphs">13.42 ms per token,</text>
+<text x="1097.6" y="536.5" fill="#CCCCCC" textLength="25.2" lengthAdjust="spacingAndGlyphs">74…</text>
+<text x="14" y="556.5" fill="#CCCCCC" opacity=".6" textLength="67.2" lengthAdjust="spacingAndGlyphs">14:32:03</text>
+<text x="98" y="556.5" fill="#CCCCCC" textLength="33.6" lengthAdjust="spacingAndGlyphs">slot</text>
+<text x="182" y="556.5" fill="#CCCCCC" textLength="92.4" lengthAdjust="spacingAndGlyphs">release: id</text>
+<text x="291.2" y="556.5" fill="#CCCCCC" textLength="537.6" lengthAdjust="spacingAndGlyphs">3 | task 9119 | stop processing: n_tokens = 11553, truncated = 0</text>
+<path fill="#CCCCCC" d="M14 562h84.2v20H14z"/>
+<text x="14" y="576.5" fill="#0C0C0C" opacity=".6" textLength="67.2" lengthAdjust="spacingAndGlyphs">14:32:03</text>
+<path fill="#CCCCCC" d="M98 562h840.2v20H98z"/>
+<text x="98" y="576.5" fill="#0C0C0C" textLength="294" lengthAdjust="spacingAndGlyphs">[GIN] 2026/12/15 - 14:32:03 | 200 |</text>
+<text x="459.2" y="576.5" fill="#0C0C0C" textLength="58.8" lengthAdjust="spacingAndGlyphs">30.0s |</text>
+<text x="568.4" y="576.5" fill="#0C0C0C" textLength="142.8" lengthAdjust="spacingAndGlyphs">192.0.2.34 | POST</text>
+<text x="753.2" y="576.5" fill="#0C0C0C" textLength="184.8" lengthAdjust="spacingAndGlyphs">&quot;/v1/chat/completions&quot;</text>
+<text x="14" y="596.5" fill="#CCCCCC" opacity=".6" textLength="75.6" lengthAdjust="spacingAndGlyphs">1-6 views</text>
+<text x="114.8" y="596.5" fill="#CCCCCC" opacity=".6" textLength="75.6" lengthAdjust="spacingAndGlyphs">↑↓ select</text>
+<text x="215.6" y="596.5" fill="#CCCCCC" opacity=".6" textLength="84" lengthAdjust="spacingAndGlyphs">Enter open</text>
+<text x="324.8" y="596.5" fill="#CCCCCC" opacity=".6" textLength="67.2" lengthAdjust="spacingAndGlyphs">/ filter</text>
+<text x="417.2" y="596.5" fill="#CCCCCC" opacity=".6" textLength="100.8" lengthAdjust="spacingAndGlyphs">Space freeze</text>
+<text x="543.2" y="596.5" fill="#CCCCCC" opacity=".6" textLength="50.4" lengthAdjust="spacingAndGlyphs">? help</text>
+<text x="618.8" y="596.5" fill="#CCCCCC" opacity=".6" textLength="50.4" lengthAdjust="spacingAndGlyphs">q quit</text>
+</svg>
