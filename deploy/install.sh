@@ -35,7 +35,7 @@ stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
 (cd "$here" && pnpm install --frozen-lockfile && pnpm build)
 mkdir "$stage/app"
-cp -r "$here/dist" "$here/package.json" "$here/pnpm-lock.yaml" "$here/pnpm-workspace.yaml" "$here/THIRD_PARTY_NOTICES" "$stage/app/"
+cp -r "$here/dist" "$here/package.json" "$here/pnpm-lock.yaml" "$here/pnpm-workspace.yaml" "$here/LICENSE" "$here/THIRD_PARTY_NOTICES" "$stage/app/"
 (cd "$stage/app" && pnpm install --prod --frozen-lockfile --prefer-offline)
 # Its own copy of Node: the one in the PATH is often in a home directory, which the service cannot read, and changes with updates.
 cp "$(node -p process.execPath)" "$stage/app/node"

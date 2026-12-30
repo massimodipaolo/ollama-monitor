@@ -155,3 +155,7 @@ The tests never touch the Ollama of the machine they run on: `test/machine.ts` m
 
 The screenshots are drawn by `scripts/screenshots.tsx` from the made-up data in `scripts/sample-data.ts`, without contacting Ollama.
 A pre-commit hook, turned on by `pnpm install`, redraws them when a commit changes `src/` or `scripts/`; `git commit --no-verify` skips it.
+
+## License
+
+[MIT](LICENSE). The screen layout follows Strata, whose license is in [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES).
