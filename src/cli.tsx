@@ -7,6 +7,7 @@ import { Collector } from './collect/collector.js';
 import { createMonitorServer, isLoopback, monitorUrls, signedInLink } from './server.js';
 import { localSource, readRemote, remoteSource } from './source.js';
 import { App } from './ui/app.js';
+import { clean } from './ui/format.js';
 import { THEMES } from './ui/widgets.js';
 
 const USAGE = `ollama-monitor: live terminal monitor for Ollama (read-only)
@@ -31,8 +32,9 @@ OLLAMA_MONITOR_TOKEN is the shared secret for serve and for the client. When ser
 it makes a new one at each start and prints it, with a link that signs the browser in.
 `;
 
+/** Cleaned, because it can repeat what another server or a pasted address says. */
 const fail = (message: string): never => {
-  console.error(`ollama-monitor: ${message}`);
+  console.error(`ollama-monitor: ${clean(message)}`);
   process.exit(1);
 };
 
@@ -41,7 +43,9 @@ function httpUrl(raw: string): string {
   if (!URL.canParse(text)) return fail(`not an address: ${raw}`);
   const url = new URL(text);
   if (url.username || url.password) return fail('put the token in OLLAMA_MONITOR_TOKEN, not in the address');
-  return (url.origin + url.pathname).replace(/\/+$/, '');
+  let address = url.origin + url.pathname;
+  while (address.endsWith('/')) address = address.slice(0, -1);
+  return address;
 }
 
 function readArgs() {

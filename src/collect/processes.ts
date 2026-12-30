@@ -1,5 +1,6 @@
 import { readdir, readFile } from 'node:fs/promises';
-import type { Num, OllamaProcess } from '../types.js';
+import type { OllamaProcess } from '../types.js';
+import { numberOf } from './fields.js';
 import { parseRunner, type Runner } from './runners.js';
 
 /** Linux reports CPU time to user space in 1/100 s, whatever the kernel's own tick is. */
@@ -83,15 +84,11 @@ export class ProcessReader {
         if (!stat) return; // it ended in the meantime
         samples.set(pid, { at, ...stat });
         const before = this.previous.get(pid);
-        const pick = (key: string): Num => {
-          const text = new RegExp(`^${key}:\\s+(\\d+)`, 'm').exec(status!)?.[1];
-          return text === undefined ? null : Number(text);
-        };
-        const rss = pick('VmRSS');
+        const rss = numberOf(status!, 'VmRSS');
         usage.set(pid, {
           cpu: before && before.started === stat.started && at > before.at ? ((stat.ticks - before.ticks) / TICKS_PER_SECOND / ((at - before.at) / 1000)) * 100 : null,
           memory: rss === null ? null : rss * 1024,
-          threads: pick('Threads'),
+          threads: numberOf(status!, 'Threads'),
           uptimeMs: Number.isFinite(boot) ? Math.max(0, (boot - stat.started / TICKS_PER_SECOND) * 1000) : null,
         });
       }),

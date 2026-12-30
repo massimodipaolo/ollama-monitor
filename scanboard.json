@@ -1,0 +1,8 @@
+{
+  "suppressions": [
+    {
+      "id": "codeql-03abd50c",
+      "reason": "False positive: fail() passes the message through clean(), which replaces line breaks and all other control characters, so it cannot forge a log line. CodeQL does not recognise that function. Tested in test/cli.test.ts (\"refuses\")."
+    }
+  ]
+}

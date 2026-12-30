@@ -138,6 +138,8 @@ If a firewall is on, open the port for your network only, for example `sudo ufw 
   systemd. Reaching the power limit is not one: many cards run at it under load. It is shown under Hardware.
 - Details of a model are asked from Ollama when you open it, which leaves a line in its log, and then kept.
 - GPU readings and specs come from `nvidia-smi`. For other makes only the device Ollama detected is shown, from its log.
+- `nvidia-smi`, `journalctl` and `systemctl` are looked for in the system's own folders only, not in the `PATH`; the list is in
+  `src/collect/commands.ts`.
 - CPU % of a process is of one core, as in `top`. Its RAM does not include what the GPU holds.
 - `/slots` and the log format are internal to Ollama and can change between versions; the parsers are in `src/collect`.
 

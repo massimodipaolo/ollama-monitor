@@ -1,6 +1,7 @@
 import { execFile } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import type { DetectedDevice } from '../types.js';
+import { command } from './commands.js';
 
 /** Settings worth showing. Never all of them: proxy addresses can hold passwords. */
 const CONFIG = [
@@ -10,11 +11,12 @@ const CONFIG = [
 
 export function parseConfig(line: string): { config: Record<string, string>; modelsDir: string | null } | null {
   if (!line.includes('msg="server config"')) return null;
-  const value = (key: string) => new RegExp(`[[ ]${key}:([^\\s\\]]+)`).exec(line)?.[1];
-  const config = Object.fromEntries(CONFIG.flatMap((key) => (value(key) ? [[key, value(key)!.replace(/\/\/[^/@]+@/, '//')]] : [])));
+  const values = new Map<string, string>();
+  for (const [, key, value] of line.matchAll(/[[ ](OLLAMA_\w+):([^\s\]]+)/g)) if (!values.has(key!)) values.set(key!, value!);
+  const config = Object.fromEntries(CONFIG.flatMap((key) => (values.has(key) ? [[key, values.get(key)!.replace(/\/\/[^/@]+@/, '//')]] : [])));
   const origins = /[[ ]OLLAMA_ORIGINS:\[([^\]]*)\]/.exec(line)?.[1]?.split(' ');
   if (origins) config.OLLAMA_ORIGINS = origins.includes('*') ? '* (any website)' : `${origins.length} allowed`;
-  return { config, modelsDir: value('OLLAMA_MODELS') ?? null };
+  return { config, modelsDir: values.get('OLLAMA_MODELS') ?? null };
 }
 
 const RETRY_MS = 15_000;
@@ -24,7 +26,7 @@ const MAX_TRIES = 8;
 export function parseDevice(line: string): DetectedDevice | null {
   if (!line.includes('msg="inference compute"')) return null;
   const fields = new Map<string, string>();
-  for (const [, key, raw] of line.matchAll(/(\w+)=("(?:[^"\\]|\\.)*"|\S*)/g)) fields.set(key!, raw!.startsWith('"') ? raw!.slice(1, -1).replace(/\\(.)/g, '$1') : raw!);
+  for (const [, key, raw] of line.matchAll(/\b(\w+)=("(?:[^"\\]|\\.)*"|\S*)/g)) fields.set(key!, raw!.startsWith('"') ? raw!.slice(1, -1).replace(/\\(.)/g, '$1') : raw!);
   const field = (key: string) => fields.get(key) || null;
   const library = field('library');
   if (!library) return null;
@@ -60,7 +62,7 @@ export class DeviceFinder {
     if (pid === null || this.devices || this.tries >= MAX_TRIES || (this.tries > 0 && Date.now() - this.triedAt < RETRY_MS)) return;
     this.tries++;
     this.triedAt = Date.now();
-    execFile('journalctl', ['-b', `_PID=${pid}`, '-g', 'msg="(inference compute|server config)"', '-o', 'cat', '--no-pager'], { timeout: 10_000 }, (_, stdout) => {
+    execFile(command('journalctl'), ['-b', `_PID=${pid}`, '-g', 'msg="(inference compute|server config)"', '-o', 'cat', '--no-pager'], { timeout: 10_000 }, (_, stdout) => {
       if (this.pid !== pid) return;
       const lines = String(stdout).split('\n');
       const found = lines.map(parseDevice).filter((device) => device !== null);

@@ -1,6 +1,7 @@
 import { spawn, type ChildProcess } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import type { HttpRecord, LogLine, ModelLoad, Num, Problem, RequestRecord } from '../types.js';
+import { command } from './commands.js';
 
 const GIN = /^\[GIN\] \S+ - \S+ \|\s*(\d+) \|\s*(\S+) \|\s*(\S+) \|\s*(\S+)\s+"(.*)"/;
 const SLOT = /^slot\s+\S+: id\s+(\d+) \| task (-?\d+) \| (.*)$/;
@@ -131,7 +132,7 @@ export class JournalParser {
       load.layersOnGpu = Number(m[1]);
       load.layers = Number(m[2]);
     } else if ((m = BUFFER.exec(line))) {
-      const side = /^CPU|Host/.test(m[1]!) ? load.cpu : load.gpu;
+      const side = m[1]!.startsWith('CPU') || m[1]!.includes('Host') ? load.cpu : load.gpu;
       const kind = m[2] === 'model' ? 'weights' : m[2] === 'compute' || m[2] === 'output' ? 'compute' : 'context';
       side[kind] += Number(m[3]) * MIB;
     } else if ((m = LOADED.exec(line))) {
@@ -161,7 +162,7 @@ export class JournalParser {
     else if ((m = /^prompt processing, .*t =\s*([\d.]+) s \/\s*([\d.]+) tokens per second/.exec(rest))) {
       entry.promptMs = Number(m[1]) * 1000;
       entry.promptTps = Number(m[2]);
-    } else if ((m = /^\s*(prompt eval|eval) time =\s*([\d.]+) ms \/\s*(\d+) tokens.*?([\d.]+) tokens per second/.exec(rest))) {
+    } else if ((m = /^\s*(prompt eval|eval) time =\s*([\d.]+) ms \/\s*(\d+) tokens \([^,]*,\s*([\d.]+) tokens per second/.exec(rest))) {
       if (m[1] === 'eval') {
         entry.writingMs = Number(m[2]);
         entry.output = Number(m[3]);
@@ -203,7 +204,7 @@ export function followJournal(unit: string, since: number, parser: JournalParser
   let stopped = false;
   let cursor: string | undefined;
   const run = (args: string[], onEnd: (reason: string) => void) => {
-    child = spawn('journalctl', ['-u', unit, '-o', 'json', '--output-fields=MESSAGE', ...args], { stdio: ['ignore', 'pipe', 'pipe'] });
+    child = spawn(command('journalctl'), ['-u', unit, '-o', 'json', '--output-fields=MESSAGE', ...args], { stdio: ['ignore', 'pipe', 'pipe'] });
     let stderr = '';
     let failure: string | undefined;
     child.stderr!.on('data', (chunk: Buffer) => (stderr = (stderr + chunk).slice(-500)));

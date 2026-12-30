@@ -2,14 +2,16 @@ import { execFile } from 'node:child_process';
 import { readdir, stat, statfs } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import type { Host, Num } from '../types.js';
+import { command } from './commands.js';
+import { numberOf } from './fields.js';
 
 const EVERY_MS = 60_000;
 
 /** systemd prints "[not set]" or the largest 64-bit number for what it does not know. */
 export function parseService(text: string): NonNullable<Host['service']> {
   const value = (key: string): Num => {
-    const found = new RegExp(`^${key}=(\\d+)$`, 'm').exec(text)?.[1];
-    return found === undefined || Number(found) > 2 ** 53 ? null : Number(found);
+    const found = numberOf(text, key);
+    return found === null || found > 2 ** 53 ? null : found;
   };
   return { restarts: value('NRestarts'), peakMemory: value('MemoryPeak') };
 }
@@ -45,7 +47,7 @@ export class SlowReader {
     if (now - this.readAt < EVERY_MS && modelsDir === this.dir) return;
     this.readAt = now;
     this.dir = modelsDir;
-    execFile('systemctl', ['show', this.unit, '-p', 'NRestarts,MemoryPeak'], { timeout: 10_000 }, (error, stdout) => {
+    execFile(command('systemctl'), ['show', this.unit, '-p', 'NRestarts,MemoryPeak'], { timeout: 10_000 }, (error, stdout) => {
       this.service = error ? null : parseService(String(stdout));
     });
     if (modelsDir) void readStorage(modelsDir).then((storage) => (this.storage = storage), () => (this.storage = null));

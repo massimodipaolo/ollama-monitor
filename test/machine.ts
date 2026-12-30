@@ -1,7 +1,8 @@
 // A made-up Ollama machine for the tests: its /proc, its commands and its HTTP servers. Nothing here reads the real one.
 //
-// A test file that uses it needs these lines, because only the file itself can replace a module:
+// A test file that uses it needs these lines, because only the file itself can replace a module; without them it would read the real machine:
 //   vi.mock('node:fs/promises', async (original) => (await import('./machine.js')).withFakeProc(await original()));
+//   vi.mock('../src/collect/commands.js', async () => (await import('./machine.js')).fakeCommands);
 import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import type * as Fs from 'node:fs/promises';
 import { createServer, type Server } from 'node:http';
@@ -16,6 +17,9 @@ export function withFakeProc(real: typeof Fs): typeof Fs {
   const wrap = (read: (...args: never[]) => unknown) => (path: unknown, ...rest: unknown[]) => read(...([moved(path), ...rest] as never[]));
   return { ...real, readFile: wrap(real.readFile) as typeof Fs.readFile, readdir: wrap(real.readdir) as typeof Fs.readdir };
 }
+
+/** The commands come from the folder in FAKE_BIN. */
+export const fakeCommands = { command: (name: string) => join(process.env.FAKE_BIN ?? '/nonexistent', name) };
 
 export const BLOB = `sha256-${'a'.repeat(64)}`;
 export const SERVER_PID = 100, RUNNER_PID = 200;
@@ -138,8 +142,7 @@ export async function fakeMachine() {
   startRunner();
   mkdirSync(join(root, 'empty'));
 
-  const path = process.env.PATH;
-  const useCommands = (installed: boolean) => vi.stubEnv('PATH', installed ? `${join(root, 'bin')}:${path}` : join(root, 'empty'));
+  const useCommands = (installed: boolean) => vi.stubEnv('FAKE_BIN', join(root, installed ? 'bin' : 'empty'));
   vi.stubEnv('FAKE_PROC', join(root, 'proc'));
   useCommands(true);
 

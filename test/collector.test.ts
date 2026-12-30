@@ -12,6 +12,7 @@ import type { Snapshot } from '../src/types.js';
 import { BLOB, fakeMachine, RUNNER_PID, SERVER_PID, statLine, type Machine } from './machine.js';
 
 vi.mock('node:fs/promises', async (original) => (await import('./machine.js')).withFakeProc(await original()));
+vi.mock('../src/collect/commands.js', async () => (await import('./machine.js')).fakeCommands);
 
 let machine: Machine;
 const started: { stop(): void }[] = [];

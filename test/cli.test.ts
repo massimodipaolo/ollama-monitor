@@ -10,6 +10,7 @@ import { fakeMachine, listen, type Machine } from './machine.js';
 import { sample } from './sample.js';
 
 vi.mock('node:fs/promises', async (original) => (await import('./machine.js')).withFakeProc(await original()));
+vi.mock('../src/collect/commands.js', async () => (await import('./machine.js')).fakeCommands);
 
 // Ink draws in memory instead of on the terminal.
 const ink = vi.hoisted(() => {
@@ -112,6 +113,7 @@ describe('cli', () => {
     [['--ollama', 'http://['], 'not an address: http://['],
     [['http://:secret@host:11435'], 'put the token in OLLAMA_MONITOR_TOKEN, not in the address'],
     [['host', 'other'], 'unexpected argument: other'],
+    [['host', 'a\u001b[2J\nb'], 'unexpected argument: a [2J b'], // nothing that steers the terminal or fakes a line
     [['serve', '--port', '70000'], 'not a port: 70000'],
     [['serve', '--port', 'http'], 'not a port: http'],
     [['--theme', 'mint'], 'not a theme: mint (there are ollama, violet, light)'],

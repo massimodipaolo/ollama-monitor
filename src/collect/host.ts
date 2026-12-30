@@ -3,6 +3,8 @@ import { readFile } from 'node:fs/promises';
 import { availableParallelism, hostname, loadavg } from 'node:os';
 import { createInterface } from 'node:readline';
 import type { GpuCard, Host, Num } from '../types.js';
+import { command } from './commands.js';
+import { numberOf } from './fields.js';
 
 /** nvidia-smi refuses the whole query over one field it does not know, so only long-standing ones are asked for. */
 const GPU_FIELDS =
@@ -121,7 +123,7 @@ export class HostReader {
 
   /** One long-lived nvidia-smi per query: starting it every second would cost more than what it measures. */
   private follow(query: string, seconds: number, onLine: (line: string) => void, onEnd?: () => void): void {
-    const child = spawn('nvidia-smi', [query, '--format=csv,noheader,nounits', '-l', String(seconds)], { stdio: ['ignore', 'pipe', 'ignore'] });
+    const child = spawn(command('nvidia-smi'), [query, '--format=csv,noheader,nounits', '-l', String(seconds)], { stdio: ['ignore', 'pipe', 'ignore'] });
     this.children.set(query, child);
     createInterface({ input: child.stdout }).on('line', onLine);
     let ended = false;
@@ -147,9 +149,8 @@ export class HostReader {
     const cpu = (stat!.split('\n')[0] ?? '').trim().split(/\s+/).slice(1, 9).map(Number);
     const total = cpu.reduce((sum, value) => sum + value, 0);
     const busy = total - (cpu[3] ?? 0) - (cpu[4] ?? 0);
-    const pick = (text: string, key: string) => num(new RegExp(`^${key}:?\\s+(\\d+)`, 'm').exec(text)?.[1]);
-    const read = pick(vmstat!, 'pgpgin');
-    const written = pick(vmstat!, 'pgpgout');
+    const read = numberOf(vmstat!, 'pgpgin');
+    const written = numberOf(vmstat!, 'pgpgout');
     const before = this.previous;
     this.previous = { at, busy, total, read, written };
     const perSecond = (now: Num, then: Num | undefined) =>
@@ -158,9 +159,9 @@ export class HostReader {
       const row = this.throttles.get(gpu.index);
       return { ...gpu, throttle: row && at - row.at < 15_000 ? row.throttle : null };
     }).sort((a, b) => a.index - b.index);
-    const [swapTotal, swapFree] = [pick(meminfo!, 'SwapTotal'), pick(meminfo!, 'SwapFree')];
-    const memTotal = pick(meminfo!, 'MemTotal');
-    const available = pick(meminfo!, 'MemAvailable');
+    const [swapTotal, swapFree] = [numberOf(meminfo!, 'SwapTotal'), numberOf(meminfo!, 'SwapFree')];
+    const memTotal = numberOf(meminfo!, 'MemTotal');
+    const available = numberOf(meminfo!, 'MemAvailable');
     return {
       name: hostname(),
       gpu: summarize(cards),

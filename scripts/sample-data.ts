@@ -82,7 +82,8 @@ const goDuration = (ms: number) => (ms < SECOND ? `${ms.toFixed(1)}ms` : ms < MI
 const nextStart = new Map([CHAT, CODE].map((model) => [model, slots.filter((own) => own.model === model).map((own) => NOW - (own.elapsedMs ?? 0))]));
 
 let chatTask = 9119, codeTask = 2213;
-for (let at = NOW - 7 * SECOND; at > NOW - 7 * HOUR; at -= random(9, 140) * SECOND) {
+let next = NOW - 7 * SECOND;
+while (next > NOW - 7 * HOUR) {
   const chat = random(0, 1) < 0.7;
   const stopped = random(0, 1) < 0.07;
   const prompt = whole(900, chat ? 42_000 : 30_000);
@@ -94,9 +95,9 @@ for (let at = NOW - 7 * SECOND; at > NOW - 7 * HOUR; at -= random(9, 140) * SECO
   const writingMs = (output / tps) * SECOND;
   const durationMs = readingMs + writingMs + random(20, 90);
   const starts = nextStart.get(chat ? CHAT : CODE)!;
-  const free = starts.flatMap((start, id) => (start > at ? [id] : []));
+  const free = starts.flatMap((start, id) => (start > next ? [id] : []));
   const id = free.length ? free[whole(0, free.length - 1)]! : starts.indexOf(Math.max(...starts));
-  at = Math.min(at, starts[id]! - 5);
+  const at = Math.min(next, starts[id]! - 5);
   starts[id] = at - durationMs;
   requests.push({
     at, slot: id, task: chat ? chatTask : codeTask, model: chat ? CHAT : CODE, status: stopped ? 'stopped' : 'done',
@@ -110,6 +111,7 @@ for (let at = NOW - 7 * SECOND; at > NOW - 7 * HOUR; at -= random(9, 140) * SECO
     const missing = random(0, 1) < 0.3;
     http.push({ at: at - 4 * SECOND, status: missing ? 404 : 200, duration: goDuration(random(1, 60)), client, method: missing ? 'POST' : 'GET', path: missing ? '/api/show' : '/v1/models' });
   }
+  next = at - random(9, 140) * SECOND;
 }
 http.sort((a, b) => b.at - a.at);
 

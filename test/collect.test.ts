@@ -1,5 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { command } from '../src/collect/commands.js';
 import { inUnit, parseConfig, parseDevice } from '../src/collect/devices.js';
+import { numberOf } from '../src/collect/fields.js';
 import { parseShow } from '../src/collect/ollama.js';
 import { parseService } from '../src/collect/service.js';
 import { findAlerts, summarizeToday } from '../src/collect/today.js';
@@ -186,5 +188,21 @@ describe('model details', () => {
     });
     expect(detail).toMatchObject({ layers: 41, experts: null, maxContext: 4096, parameters: ['temperature 1', 'stop "<|end|>"'], thinking: ['low', 'on'], license: '# Some License', systemPrompt: 15 });
     expect(JSON.stringify(detail)).not.toContain('secret');
+  });
+});
+
+describe('numberOf', () => {
+  it('reads what /proc and systemctl print, and only the whole name', () => {
+    const text = 'MemTotalOther: 1 kB\nMemTotal:       1000 kB\npgpgin 20\nThreads:\t9\nNRestarts=3\nMemoryPeak=[not set]\n';
+    expect(['MemTotal', 'pgpgin', 'Threads', 'NRestarts', 'MemoryPeak', 'Mem'].map((name) => numberOf(text, name))).toEqual([1000, 20, 9, 3, null, null]);
+  });
+});
+
+describe('command', () => {
+  it('gives a full path, whatever the PATH says', () => {
+    vi.stubEnv('PATH', '/tmp/elsewhere');
+    expect(command('sh')).toMatch(/^\/(usr\/bin|bin|run\/current-system\/sw\/bin)\/sh$/);
+    expect(command('no-such-command')).toBe('/usr/bin/no-such-command');
+    vi.unstubAllEnvs();
   });
 });
