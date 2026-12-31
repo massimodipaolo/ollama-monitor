@@ -10,8 +10,8 @@ export class HttpError extends Error {
 
 const MAX_BYTES = 8 * 1024 * 1024;
 
-export function fetchJson<T>(url: string, options: { method?: 'GET' | 'POST'; body?: unknown; token?: string; timeoutMs?: number } = {}): Promise<T> {
-  const { method = 'GET', body, token, timeoutMs = 3000 } = options;
+export function fetchJson<T>(url: string, options: { method?: 'GET' | 'POST'; body?: unknown; token?: string; timeoutMs?: number; maxBytes?: number } = {}): Promise<T> {
+  const { method = 'GET', body, token, timeoutMs = 3000, maxBytes = MAX_BYTES } = options;
   return new Promise((resolve, reject) => {
     const target = new URL(url);
     const payload = body === undefined ? undefined : JSON.stringify(body);
@@ -31,7 +31,7 @@ export function fetchJson<T>(url: string, options: { method?: 'GET' | 'POST'; bo
       let size = 0;
       res.on('data', (chunk: Buffer) => {
         size += chunk.length;
-        if (size > MAX_BYTES) req.destroy(new Error(`${target.origin} sent too much data`));
+        if (size > maxBytes) req.destroy(new Error(`${target.origin} sent too much data`));
         else chunks.push(chunk);
       });
       res.on('error', reject);

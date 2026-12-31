@@ -1,5 +1,6 @@
 import { fetchJson } from '../http.js';
 import type { Num, Slot } from '../types.js';
+import { thinkingLevel } from './thinking.js';
 
 export interface Runner {
   pid: number;
@@ -29,9 +30,15 @@ export interface RawSlot {
   n_prompt_tokens_cache?: number;
   params?: Record<string, unknown> & { n_predict?: number };
   next_token?: { n_decoded?: number }[];
+  /** Only with LLAMA_SERVER_SLOTS_DEBUG=1. Text of the request: never to be passed on. */
+  prompt?: string;
 }
 
-export const readSlots = (runner: Runner) => fetchJson<RawSlot[]>(`http://127.0.0.1:${runner.port}/slots`, { timeoutMs: 2500 });
+/** With LLAMA_SERVER_SLOTS_DEBUG=1 the answer holds the text of every slot: some megabytes when their contexts are full. */
+const MAX_SLOTS_BYTES = 64 * 1024 * 1024;
+
+export const readSlots = (runner: Runner) =>
+  fetchJson<RawSlot[]>(`http://127.0.0.1:${runner.port}/slots`, { timeoutMs: 2500, maxBytes: MAX_SLOTS_BYTES });
 
 /** Speed per slot from the change of its token counters over a short window. */
 export class SlotRates {
@@ -74,7 +81,14 @@ export function samplingSettings(params: Record<string, unknown> | undefined): R
   return entries.length ? Object.fromEntries(entries) : null;
 }
 
-export function toSlot(raw: RawSlot, runner: Runner, model: string | null, rates: SlotRates, at: number): Slot {
+/** `known`: what Ollama says about the thinking of the model, if it does think. */
+function thinkingOf(prompt: unknown, known: { preset: string | null } | undefined): Slot['thinking'] {
+  const visible = typeof prompt === 'string';
+  const level = visible ? thinkingLevel(prompt) : null;
+  return known || level ? { level, visible, preset: known?.preset ?? null } : null;
+}
+
+export function toSlot(raw: RawSlot, runner: Runner, model: string | null, rates: SlotRates, at: number, thinking?: { preset: string | null }): Slot {
   const key = `${runner.pid}:${raw.id}`;
   const base = { key, id: raw.id, model, contextMax: raw.n_ctx ?? null };
   if (!raw.is_processing) {
@@ -99,6 +113,7 @@ export function toSlot(raw: RawSlot, runner: Runner, model: string | null, rates
     output,
     maxOutput: limit !== undefined && limit > 0 ? limit : null,
     settings: samplingSettings(raw.params),
+    thinking: thinkingOf(raw.prompt, thinking),
     tps: rates.add(key, raw.id_task ?? -1, state, state === 'reading' ? read : output, at),
   };
 }

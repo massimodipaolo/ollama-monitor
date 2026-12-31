@@ -2,10 +2,11 @@ import { emptyHistory, type Slot, type Snapshot } from '../src/types.js';
 
 const slot = (id: number, over: Partial<Slot> = {}): Slot => ({
   key: `7:${id}`, id, model: 'mistral-5-nano:latest', state: 'generating', task: 100 + id, contextUsed: 28100, contextMax: 131072,
-  promptTokens: 14482, promptDone: 14482, reused: 0, output: 13618, maxOutput: 64000, tps: 25, elapsedMs: 552_000, settings: { temperature: '0', top_k: '40', seed: '7' }, ...over,
+  promptTokens: 14482, promptDone: 14482, reused: 0, output: 13618, maxOutput: 64000, tps: 25, elapsedMs: 552_000, settings: { temperature: '0', top_k: '40', seed: '7' },
+  thinking: { level: 'low', visible: true, preset: 'high' }, ...over,
 });
 
-const idle: Partial<Slot> = { state: 'idle', task: null, contextUsed: null, promptTokens: null, promptDone: null, reused: null, output: null, maxOutput: null, tps: null, elapsedMs: null, settings: null };
+const idle: Partial<Slot> = { state: 'idle', task: null, contextUsed: null, promptTokens: null, promptDone: null, reused: null, output: null, maxOutput: null, tps: null, elapsedMs: null, settings: null, thinking: null };
 
 export const sample: Snapshot = {
   schema: 1,

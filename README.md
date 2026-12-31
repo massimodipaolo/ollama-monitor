@@ -31,7 +31,7 @@ Three themes: `ollama` (default), `violet`, and `light` for terminals with a lig
 | View | What opens |
 |---|---|
 | Overview, Requests | one request: time spent on the prompt and on the answer, tokens, cache, speed; or one HTTP call |
-| Slots | the running request: sampling settings, elapsed time, how long it can still take |
+| Slots | the running request: sampling settings, [thinking level](#thinking-level-of-a-request), elapsed time, how long it can still take |
 | Models | architecture, layers, experts, default parameters, thinking levels, license; for a loaded one also its memory and layers on the GPU |
 | Hardware | the GPU with the time it was slowed down, the server with its settings, a runner, all clients |
 | Logs | the whole line. `e` shows warnings and errors only, each once with its count |
@@ -102,6 +102,33 @@ The web dashboard shows the same as the terminal; a click, or `Enter`, on a row 
 
 The readings include model names, client addresses, operational log lines and chosen settings of the server. Lines that could hold prompt text
 are dropped, and proxy addresses and passwords are hidden.
+
+## Thinking level of a request
+
+The details of a slot have a `thinking` line. Ollama writes the level into the prompt and reports it nowhere else, so by default the line can only
+say `not visible (model default: high)`. To see the level of each request, let Ollama's runners show their prompts. On the Ollama machine:
+
+```bash
+sudo systemctl edit ollama      # add the two lines below, then save
+sudo systemctl restart ollama   # stops the running requests and unloads the models
+```
+
+```ini
+[Service]
+Environment="LLAMA_SERVER_SLOTS_DEBUG=1"
+```
+
+To turn it off again, remove the `Environment` line and restart Ollama.
+
+> **This exposes prompts and answers on that machine.** While it is on, every local user can read the text of all requests from the runner's
+> loopback port, also the last one of an idle slot. Leave it off on a machine you share. The monitor takes the level out of the text and drops
+> the rest: it does not show, publish or store it.
+
+- It is a setting of the whole server: Ollama cannot turn it on for one request.
+- The line shows the level that is applied, which can differ from the one the client sent: a model without a way to stop thinking may turn `false` into `low`.
+- Models that only switch thinking show `on` or `off`. `not reported` means that the monitor does not know how this model writes it;
+  the known ones are in `src/collect/thinking.ts`.
+- Each reading then carries the text of all slots, which is some megabytes a second when long contexts are full.
 
 ## Run it as a service
 

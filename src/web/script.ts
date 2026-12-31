@@ -340,6 +340,8 @@ function modelEntries({ detail, error }) {
   ];
 }
 
+const thinking = ({ level, visible, preset }) => level || (visible ? 'not reported' : 'not visible' + (preset ? ' (model default: ' + preset + ')' : ''));
+
 const DETAILS = {
   request: (r) => ['Request ' + r.task, [
     ['status', r.status === 'done' ? 'done' : 'stopped before it ended on its own, usually because the client went away'],
@@ -355,7 +357,7 @@ const DETAILS = {
     ['answer', known(r.output, (v) => fixed(v))], ['write speed', known(r.tps, (v) => fixed(v, 1) + ' tok/s')],
   ]],
   slot: (slot) => ['Slot ' + slot.id, [
-    ['state', slot.state], ['model', slot.model], ['task', slot.task],
+    ['state', slot.state], ['model', slot.model], ['thinking', slot.thinking && thinking(slot.thinking)], ['task', slot.task],
     ['running for', known(slot.elapsedMs, duration)],
     ['at most', known(timeLeft(slot), (v) => duration(v) + ' more, until the output limit')],
     ['speed', known(slot.tps, (v) => fixed(v, 1) + ' tok/s')],

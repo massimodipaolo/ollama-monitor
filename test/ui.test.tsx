@@ -2,11 +2,11 @@ import { renderToString } from 'ink';
 import { render } from 'ink-testing-library';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Source } from '../src/source.js';
-import type { Snapshot } from '../src/types.js';
+import type { Slot, Snapshot } from '../src/types.js';
 import { parseShow } from '../src/collect/ollama.js';
 import { App, Screen, VIEWS } from '../src/ui/app.js';
 import { clean, duration, spark } from '../src/ui/format.js';
-import { sectionsOf, visible } from '../src/ui/rows.js';
+import { sectionsOf, visible, type Row } from '../src/ui/rows.js';
 import { THEMES } from '../src/ui/widgets.js';
 import { sample } from './sample.js';
 
@@ -183,6 +183,19 @@ describe('Details', () => {
     [5, 0, ['Log line', 'msg="careful"']],
   ])('opens row %# of the views', (view, index, parts) => {
     for (const part of parts) expect(opened(view, index)).toContain(part);
+  });
+
+  it('tells the thinking level of a slot, or why it cannot', () => {
+    const line = (thinking: Slot['thinking']) => {
+      const row = { ...sectionsOf(1, sample, '').flat()[0]!, slot: { ...sample.slots![0]!, thinking } } as Row;
+      return /^ *thinking +(.*?) *$/m.exec(opened(1, 0, { row }))?.[1];
+    };
+    expect(line({ level: 'low', visible: true, preset: 'high' })).toBe('low');
+    expect(line({ level: null, visible: true, preset: 'high' })).toBe('not reported');
+    expect(line({ level: null, visible: false, preset: 'high' })).toBe('not visible (model default: high)');
+    expect(line({ level: null, visible: false, preset: null })).toBe('not visible');
+    expect(line(null)).toBeUndefined();
+    expect(line(undefined)).toBeUndefined(); // an older monitor server
   });
 
   it('fits every row of every view in a small terminal', () => {

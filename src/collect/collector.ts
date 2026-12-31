@@ -145,7 +145,7 @@ export class Collector {
           unanswered++;
           return [];
         }
-        return raw.map((slot) => toSlot(slot, runner, model, this.rates, at));
+        return raw.map((slot) => toSlot(slot, runner, model, this.rates, at, model === null ? undefined : this.names.thinking.get(model)));
       }),
     );
     const slots = perRunner.flat();

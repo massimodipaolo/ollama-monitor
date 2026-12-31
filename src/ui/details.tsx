@@ -1,5 +1,5 @@
 import { Box, Text } from 'ink';
-import type { MemorySplit, ModelDetail, Num, OllamaProcess, Snapshot } from '../types.js';
+import type { MemorySplit, ModelDetail, Num, OllamaProcess, SlotThinking, Snapshot } from '../types.js';
 import { clock, duration, fixed, gib, kilo } from './format.js';
 import type { Row } from './rows.js';
 import type { Theme } from './widgets.js';
@@ -27,6 +27,9 @@ const split = (memory: MemorySplit) => {
   return total ? `${gib(total)} GB = ${gib(memory.weights)} weights + ${gib(memory.context)} context + ${gib(memory.compute)} compute` : null;
 };
 const settings = (all: Record<string, string>, name = (key: string) => key.replaceAll('_', ' ')): Entry[] => Object.entries(all).map(([key, value]) => [name(key), value]);
+
+const thinking = ({ level, visible, preset }: SlotThinking) =>
+  level ?? (visible ? 'not reported' : `not visible${preset ? ` (model default: ${preset})` : ''}`);
 
 function modelEntries({ detail, error }: ModelState): Entry[] {
   if (error) return ['Model', ['details', error]];
@@ -114,6 +117,7 @@ function entriesOf(row: Row, snapshot: Snapshot, model: ModelState): { title: st
         entries: [
           ['state', slot.state],
           ['model', slot.model],
+          ['thinking', slot.thinking && thinking(slot.thinking)],
           ['task', known(slot.task, String)],
           ['running for', known(slot.elapsedMs, duration)],
           ['at most', known(timeLeft(slot), (value) => `${duration(value)} more, until the output limit`)],

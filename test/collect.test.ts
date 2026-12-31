@@ -53,6 +53,20 @@ describe('runners', () => {
     expect(toSlot(reading, runner, null, new SlotRates(), 0)).toMatchObject({ state: 'reading', promptDone: 500, promptTokens: 1000, contextUsed: 500, maxOutput: null });
     expect(toSlot({ ...reading, is_processing: false }, runner, null, new SlotRates(), 0)).toMatchObject({ state: 'idle', task: null, tps: null, contextMax: 4096 });
   });
+
+  it('keeps the thinking level of a prompt, and nothing else of it', () => {
+    const raw = { id: 0, is_processing: true, id_task: 3, prompt: '<|im_start|>user\nmy secret<|im_end|>\n<|im_start|>assistant\n<think>\n', generated: 'my secret' };
+    const slot = (over: object, thinks?: { preset: string | null }) => toSlot({ ...raw, ...over }, runner, 'm', new SlotRates(), 0, thinks);
+    expect(slot({}, { preset: 'off' }).thinking).toEqual({ level: 'on', visible: true, preset: 'off' });
+    expect(JSON.stringify(slot({}, { preset: 'off' }))).not.toContain('secret');
+    expect(slot({ prompt: 'my secret' }, { preset: 'high' }).thinking).toEqual({ level: null, visible: true, preset: 'high' });
+    expect(slot({ prompt: undefined }, { preset: 'high' }).thinking).toEqual({ level: null, visible: false, preset: 'high' });
+    // A model that does not think, unless its prompt shows that it does.
+    expect(slot({ prompt: undefined }).thinking).toBeNull();
+    expect(slot({ prompt: 'my secret' }).thinking).toBeNull();
+    expect(slot({}).thinking).toEqual({ level: 'on', visible: true, preset: null });
+    expect(JSON.stringify(slot({ is_processing: false }, { preset: 'high' }))).not.toContain('secret');
+  });
 });
 
 describe('host', () => {

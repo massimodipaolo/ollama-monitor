@@ -81,7 +81,9 @@ export class AvailableModels {
 
 /** Maps a runner's weights file to a model name: the runner only knows the blob, `/api/ps` only the manifest digest. */
 export class BlobNames {
-  private byDigest = new Map<string, string | null>();
+  private byDigest = new Map<string, { blob: string | null; thinking: { preset: string | null } | null }>();
+  /** The models that think, by name, from the same answer: each question to Ollama is a line in its log. */
+  readonly thinking = new Map<string, { preset: string | null }>();
 
   constructor(private url: string) {}
 
@@ -89,11 +91,16 @@ export class BlobNames {
     const names = new Map<string, string>();
     for (const [name, digest] of digests) {
       if (!this.byDigest.has(digest)) {
-        const shown = await fetchJson<{ modelfile?: string }>(`${this.url}/api/show`, { method: 'POST', body: { model: name } }).catch(() => null);
+        const shown = await fetchJson<ShowModel & { modelfile?: string }>(`${this.url}/api/show`, { method: 'POST', body: { model: name } }).catch(() => null);
         if (!shown) continue; // try again on the next round
-        this.byDigest.set(digest, /^FROM .*(sha256-[0-9a-f]{64})/m.exec(shown.modelfile ?? '')?.[1] ?? null);
+        this.byDigest.set(digest, {
+          blob: /^FROM .*(sha256-[0-9a-f]{64})/m.exec(shown.modelfile ?? '')?.[1] ?? null,
+          thinking: shown.thinking || shown.capabilities?.includes('thinking') ? { preset: presetOf(shown) } : null,
+        });
       }
-      const blob = this.byDigest.get(digest);
+      const { blob, thinking } = this.byDigest.get(digest)!;
+      if (thinking) this.thinking.set(name, thinking);
+      else this.thinking.delete(name);
       if (blob) names.set(blob, name);
     }
     return names;
@@ -112,6 +119,9 @@ interface ShowModel {
   serving_context_length?: number;
 }
 
+const level = (value: unknown) => (value === true ? 'on' : value === false ? 'off' : String(value));
+const presetOf = ({ thinking }: ShowModel) => (thinking?.default === undefined || thinking.default === null ? null : level(thinking.default).slice(0, 20));
+
 export function parseShow(name: string, shown: ShowModel): ModelDetail {
   const info = shown.model_info ?? {};
   const text = (value: unknown) => (typeof value === 'string' && value ? value.slice(0, 200) : null);
@@ -121,8 +131,7 @@ export function parseShow(name: string, shown: ShowModel): ModelDetail {
     return typeof value === 'number' ? value : null;
   };
   const own = (key: string) => number(`${architecture}.${key}`);
-  const { values, default: preset } = shown.thinking ?? {};
-  const level = (value: unknown) => (value === true ? 'on' : value === false ? 'off' : String(value));
+  const values = shown.thinking?.values;
   return {
     name,
     architecture,
@@ -140,7 +149,7 @@ export function parseShow(name: string, shown: ShowModel): ModelDetail {
     servingContext: shown.serving_context_length ?? null,
     parameters: (shown.parameters ?? '').split('\n').map((line) => line.trim().replace(/\s+/g, ' ').slice(0, 200)).filter(Boolean).slice(0, 50),
     thinking: Array.isArray(values) ? values.slice(0, 20).map(level) : [],
-    thinkingDefault: preset === undefined || preset === null ? null : level(preset),
+    thinkingDefault: presetOf(shown),
     capabilities: shown.capabilities ?? [],
     license: text(info['general.license.name']) ?? text(info['general.license']) ?? text(shown.license?.split('\n').find((line) => line.trim())?.trim()),
     requires: text(shown.requires),

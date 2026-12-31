@@ -91,6 +91,17 @@ export interface Slot {
   elapsedMs?: Num;
   /** Sampling settings of the running request. */
   settings?: Record<string, string> | null;
+  /** null for an idle slot, and for a model that does not think. */
+  thinking?: SlotThinking | null;
+}
+
+export interface SlotThinking {
+  /** The level the running request is answered with, which can differ from the one it asked for. */
+  level: string | null;
+  /** Whether the runner shows the prompt, the only place that holds the level. */
+  visible: boolean;
+  /** What the model uses when a request does not choose. */
+  preset: string | null;
 }
 
 export type RequestStatus = 'done' | 'stopped';

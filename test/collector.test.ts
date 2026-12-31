@@ -65,6 +65,16 @@ describe('Collector', () => {
     expect(alerts).toEqual(['Ollama was restarted by systemd 10 min ago']);
   });
 
+  it('tells the thinking level once the runner shows its prompts, but never a prompt', async () => {
+    const collector = collect();
+    await collector.start();
+    expect(collector.snapshot!.slots).toMatchObject([{ thinking: { level: null, visible: false, preset: 'high' } }, { state: 'idle' }]);
+    // Longer than any other answer may be: the texts of all slots come with each reading.
+    machine.slot.prompt = `<s>[SYSTEM_PROMPT]${'my secret '.repeat(900_000)}[/SYSTEM_PROMPT][MODEL_SETTINGS]{"reasoning_effort": "low"}[/MODEL_SETTINGS][INST]my secret[/INST]`;
+    await shows(collector, { slots: [{ thinking: { level: 'low', visible: true, preset: 'high' } }, {}], notes: [] });
+    expect(JSON.stringify(collector.snapshot)).not.toContain('secret');
+  });
+
   it('asks Ollama sparingly, because each call is a line in its log', async () => {
     const collector = collect();
     let rounds = 0;

@@ -76,7 +76,7 @@ export async function fakeMachine() {
     '/api/version': { version: '0.40.26' },
     '/api/ps': { models: [{ name: 'chat:7b', digest: 'd1', size: 1000, size_vram: 1000, context_length: 4096, details: { parameter_size: '7B', quantization_level: 'Q4_K_M' } }] },
     '/api/tags': { models: [{ name: 'chat:7b', size: 900 }, { name: 'other:3b', size: 300 }] },
-    '/api/show': { modelfile: `# made by a test\nFROM ${root}/models/blobs/${BLOB}\n`, model_info: { 'general.architecture': 'llama', 'llama.block_count': 32 } },
+    '/api/show': { thinking: { values: ['low', true, 'high'], default: 'high' }, modelfile: `# made by a test\nFROM ${root}/models/blobs/${BLOB}\n`, model_info: { 'general.architecture': 'llama', 'llama.block_count': 32 } },
   };
   const asked: string[] = [];
   const url = await serve((path, body) => {
@@ -84,10 +84,12 @@ export async function fakeMachine() {
     return api[path];
   });
   let output = 100;
+  /** Fields the runner adds to its first slot; a test may change them. */
+  const slot: { prompt?: string } = {};
   const runnerUrl = await serve((path) =>
     path === '/slots'
       ? [
-          { id: 0, n_ctx: 4096, is_processing: true, id_task: 11, n_prompt_tokens: 500 + (output += 10), n_prompt_tokens_processed: 400, n_prompt_tokens_cache: 100, params: { n_predict: -1, temperature: 1 }, next_token: [{ n_decoded: output }] },
+          { id: 0, n_ctx: 4096, is_processing: true, id_task: 11, n_prompt_tokens: 500 + (output += 10), n_prompt_tokens_processed: 400, n_prompt_tokens_cache: 100, params: { n_predict: -1, temperature: 1 }, next_token: [{ n_decoded: output }], ...slot },
           { id: 1, n_ctx: 4096, is_processing: false },
         ]
       : undefined,
@@ -147,7 +149,7 @@ export async function fakeMachine() {
   useCommands(true);
 
   return {
-    root, url, api, asked, write, startRunner,
+    root, url, api, asked, slot, write, startRunner,
     /** Whether nvidia-smi, journalctl and systemctl are there at all. */
     useCommands,
     addProcess: process_,
